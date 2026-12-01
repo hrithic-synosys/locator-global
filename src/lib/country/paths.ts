@@ -28,12 +28,12 @@ export function countryPath(href: string, country: CountryCode): string {
   return prefix + (path === '/' ? '' : path.startsWith('/?') || path.startsWith('/#') ? path.slice(1) : path);
 }
 
-/** Articles are independent across markets; switch to the target collection index. */
+/** Articles are independent across markets; switch to the target category index. */
 export function switchCountryPath(href: string, country: CountryCode): string {
   const path = stripCountry(href);
   if (path.split(/[?#]/)[0] === globalRegulatoryPath) return countryPath(path.replace(globalRegulatoryPath, '/regulatory'), country);
-  const article = /^\/about\/newsroom\/(blog|company-news|product-updates)\/[^/?#]+/.exec(path);
+  const article = /^\/about\/newsroom\/([a-z0-9]+(?:-[a-z0-9]+)*)\/[^/?#]+/.exec(path);
   if (article) return countryPath(`/about/newsroom/${article[1]}`, country);
-  if (/^\/about\/newsroom(?:\/(?:blog|company-news|product-updates))?(?:[?#]|$)/.test(path)) return countryPath(path.split(/[?#]/)[0], country);
+  if (/^\/about\/newsroom(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?(?:[?#]|$)/.test(path)) return countryPath(path.split(/[?#]/)[0], country);
   return countryPath(path, country);
 }

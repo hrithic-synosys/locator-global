@@ -11,17 +11,12 @@ import AboutPillarNav from "@/components/about/AboutPillarNav";
 import Footer from "@/components/layouts/Footer";
 import NewsroomVideosAndBlogs from "@/components/about/newsroom/NewsroomVideosAndBlogs";
 
-import { listBlogs, listCompanyNews, listProductUpdates } from "@/lib/cms-blog/client";
+import { getCategories, listCategoryArticles, listCollection } from "@/lib/cms-newsroom/client";
 import { Suspense } from "react";
-import { loadCmsResource } from "@/lib/cms-blog/resource";
+import { loadNewsroom } from "@/lib/cms-newsroom/resource";
 import ContentState from "@/components/about/newsroom/ContentState";
-import NewsroomBlogFeed from "@/components/about/newsroom/NewsroomBlogFeed";
-import NewsroomCompanyNewsFeed, {
-  COMPANY_NEWS_COPY,
-} from "@/components/about/newsroom/NewsroomCompanyNewsFeed";
-import NewsroomProductUpdatesFeed, {
-  PRODUCT_UPDATES_COPY,
-} from "@/components/about/newsroom/NewsroomProductUpdatesFeed";
+import NewsroomBoardSection, { ALL_LIMIT } from "@/components/about/newsroom/NewsroomBoardSection";
+import NewsroomFeed from "@/components/about/newsroom/NewsroomFeed";
 import { assertMarket } from "@/lib/cms-blog/urls";
 export const dynamic = "force-dynamic";
 
@@ -50,12 +45,11 @@ export default async function AboutNewsroomPage({
   const query = await searchParams;
   const raw = typeof query.blogPage === "string" ? query.blogPage : "";
   const page = /^\d{1,7}$/.test(raw) && Number(raw) > 0 ? Number(raw) : 1;
-  const resource = loadCmsResource(() => listBlogs(market, page, 3));
-  // Loaded in parallel and streamed separately: a Company News outage or empty
-  // feed never blocks the newsroom or its Blog panels.
-  const companyNews = loadCmsResource(() => listCompanyNews(market, 1, 6));
-  // Same for Product Updates (the board's Product Updates tab).
-  const productUpdates = loadCmsResource(() => listProductUpdates(market, 1, 6));
+  // Every CMS read starts here in parallel and streams in its own boundary:
+  // a slow or failed section never blocks the newsroom or the other sections.
+  const categories = loadNewsroom(() => getCategories(market));
+  const all = loadNewsroom(() => listCollection(market, "all", 1, ALL_LIMIT));
+  const blogs = loadNewsroom(() => listCategoryArticles(market, "blog", page, 3));
   return (
     <main
       style={{ background: "#ffffff", minHeight: "100vh", overflowX: "clip" }}
@@ -63,47 +57,22 @@ export default async function AboutNewsroomPage({
       <ScrollReveal />
       <NewsroomHero />
       <NewsroomTicker />
-      <NewsroomBoard
-        key={`board:${market}`}
-        blogPanel={
-          <Suspense fallback={<ContentState state="loading" />}>
-            <NewsroomBlogFeed
-              resource={resource}
-              market={market}
-              variant="board"
-            />
-          </Suspense>
+      <Suspense
+        fallback={
+          <div style={{ maxWidth: 1320, margin: "0 auto", padding: "clamp(28px,4vw,44px) 28px" }}>
+            <ContentState state="loading" title="Preparing the newsroom" />
+          </div>
         }
-        companyNewsPanel={
-          <Suspense
-            fallback={
-              <ContentState state="loading" title={COMPANY_NEWS_COPY.loading} />
-            }
-          >
-            <NewsroomCompanyNewsFeed resource={companyNews} market={market} />
-          </Suspense>
-        }
-        productUpdatesPanel={
-          <Suspense
-            fallback={
-              <ContentState state="loading" title={PRODUCT_UPDATES_COPY.loading} />
-            }
-          >
-            <NewsroomProductUpdatesFeed resource={productUpdates} market={market} />
-          </Suspense>
-        }
-      />
+      >
+        <NewsroomBoardSection market={market} categories={categories} all={all} />
+      </Suspense>
       <NewsroomHighlights />
       <NewsroomVideosAndBlogs
         key={`videos-and-blogs:${market}`}
         market={market}
         blogContent={
           <Suspense fallback={<ContentState state="loading" />}>
-            <NewsroomBlogFeed
-              resource={resource}
-              market={market}
-              variant="teasers"
-            />
+            <NewsroomFeed resource={blogs} market={market} variant="teasers" name="Blog articles" />
           </Suspense>
         }
       />

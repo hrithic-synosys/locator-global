@@ -10,14 +10,27 @@ import type { MouseEvent, ReactNode } from "react";
 import type {
   ArticleAuthor,
   ArticleSummary,
-  BlogBlock,
   ImageData,
-  RelatedArticle,
   TextBlock,
   TableData,
 } from "@/lib/cms-blog/types";
+import type { NewsroomBlock } from "@/lib/cms-newsroom/types";
+import {
+  Carousel,
+  CustomerProfileCard,
+  DocumentLink,
+  DocumentsList,
+  EventCard,
+  ExternalSourceCard,
+  LinkCard,
+  NewsroomBlocksStyle,
+  ReleaseNotesCard,
+  VideoPlayer,
+  type ArticleGroups,
+} from "./NewsroomBlocks";
 
 const EASE = "cubic-bezier(.22,.61,.36,1)";
+const NEWSROOM_BLOCKS = new Set(["video", "carousel", "linkCard", "document", "eventDetails", "mainVideo"]);
 const CHECK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E")`;
 
 import type { CountryCode } from "@/config/countries";
@@ -26,6 +39,19 @@ import { createContext, useContext } from "react";
 const MarketContext = createContext<CountryCode>("global");
 // Which public collection the article belongs to (breadcrumb, related links).
 const CollectionContext = createContext<CmsCollection>("blogs");
+// Newsroom field groups that placement blocks (eventDetails, mainVideo) show in the body.
+const GroupsContext = createContext<{ groups: ArticleGroups; title: string }>({ groups: {}, title: "" });
+
+/** A related item; `href` (newsroom) overrides the collection URL. */
+export type RelatedItem = {
+  id: string;
+  slug: string;
+  title: string;
+  publishedAt: string;
+  category?: { name: string } | null;
+  banner?: ImageData | null;
+  href?: string;
+};
 
 /** Privacy-friendly embed for YouTube and Vimeo links; null for anything else. */
 export function videoEmbedUrl(value: string): string | null {
@@ -166,7 +192,7 @@ function slugify(value: string) {
   );
 }
 
-export function prepareBlocks(blocks: BlogBlock[]) {
+export function prepareBlocks(blocks: NewsroomBlock[]) {
   const used = new Set<string>();
   const toc: Array<{ id: string; label: string }> = [];
 
@@ -187,7 +213,7 @@ export function prepareBlocks(blocks: BlogBlock[]) {
     return { ...block, anchor: id };
   };
 
-  const prepared = blocks.map((block, index): BlogBlock => {
+  const prepared = blocks.map((block, index): NewsroomBlock => {
     const path = String(index);
     switch (block.type) {
       case "heading":
@@ -337,8 +363,9 @@ function TextBlocks({ blocks }: { blocks: TextBlock[] }) {
   );
 }
 
-function ContentBlock({ block }: { block: BlogBlock }) {
+function ContentBlock({ block }: { block: NewsroomBlock }) {
   const market = useContext(MarketContext);
+  const { groups, title } = useContext(GroupsContext);
   switch (block.type) {
     case "heading":
     case "p":
@@ -405,6 +432,33 @@ function ContentBlock({ block }: { block: BlogBlock }) {
           </div>
         </section>
       );
+    case "video":
+      return <VideoPlayer video={block.video} title={title} caption={block.caption} />;
+    case "carousel":
+      return <Carousel images={block.images} autoplay={block.autoplay} aspect={block.aspect} />;
+    case "linkCard":
+      return (
+        <LinkCard
+          url={block.url}
+          title={block.title}
+          description={block.description}
+          source={block.source}
+          image={block.image}
+        />
+      );
+    case "document":
+      return (
+        <div className="nb-doc-single">
+          <DocumentLink document={block.document} />
+        </div>
+      );
+    // Placement blocks: show the article's group here (nothing when it's empty).
+    case "eventDetails":
+      return groups.eventDetails ? (
+        <EventCard event={groups.eventDetails} upcoming={groups.eventUpcoming ?? true} />
+      ) : null;
+    case "mainVideo":
+      return groups.mainVideo ? <VideoPlayer video={groups.mainVideo} title={title} /> : null;
   }
 }
 
@@ -530,7 +584,7 @@ function PreviewSidebar({
   relatedContent,
 }: {
   toc: Array<{ id: string; label: string }>;
-  related: RelatedArticle[];
+  related: RelatedItem[];
   showThumbs: boolean;
   relatedContent?: ReactNode;
 }) {
@@ -606,14 +660,25 @@ function PreviewSidebar({
   );
 }
 
-export function RelatedArticles({ articles: related, showThumbs }: { articles: RelatedArticle[]; showThumbs: boolean }) {
+export function RelatedArticles({
+  articles: related,
+  showThumbs,
+  title,
+  allHref,
+}: {
+  articles: RelatedItem[];
+  showThumbs: boolean;
+  /** Newsroom: heading and "View all" target; defaults follow the collection. */
+  title?: string;
+  allHref?: string;
+}) {
   const market = useContext(MarketContext);
   const collection = useContext(CollectionContext);
   return related.length > 0 ? (
           <section className="ba-card ba-rel" aria-label="Related articles">
             <div className="ba-rel-head">
-              <h2 className="ba-card-title">{collection === "blogs" ? "Related articles" : collection === "product-updates" ? "More product updates" : "More company news"}</h2>
-              <Link href={collectionBase(market, collection)} className="ba-rel-all">
+              <h2 className="ba-card-title">{title ?? (collection === "blogs" ? "Related articles" : collection === "product-updates" ? "More product updates" : "More company news")}</h2>
+              <Link href={allHref ?? collectionBase(market, collection)} className="ba-rel-all">
                 View all →
               </Link>
             </div>
@@ -621,7 +686,7 @@ export function RelatedArticles({ articles: related, showThumbs }: { articles: R
               {related.map((article) => (
                 <li key={article.id}>
                   <Link
-                    href={collectionHref(market, collection, article.slug)}
+                    href={article.href ?? collectionHref(market, collection, article.slug)}
                     className="ba-rel-item"
                     data-thumb={showThumbs && article.banner ? "yes" : "no"}
                   >
@@ -653,11 +718,11 @@ type PreviewProps = {
   title: string;
   excerpt: string;
   coverImage: ImageData | null;
-  content: BlogBlock[];
+  content: NewsroomBlock[];
   format: string;
   author?: ArticleAuthor | null;
   summary?: ArticleSummary | null;
-  relatedArticles?: RelatedArticle[];
+  relatedArticles?: RelatedItem[];
   relatedContent?: ReactNode;
   categoryName?: string;
   publishedAt?: string | null;
@@ -666,6 +731,12 @@ type PreviewProps = {
   collection?: CmsCollection;
   /** Video link for video items (YouTube/Vimeo embed, else a link). */
   videoUrl?: string | null;
+  /** Newsroom: breadcrumb entry for the article's category (overrides the collection). */
+  crumb?: { label: string; href: string };
+  /** Newsroom: the article's structured field groups. */
+  groups?: ArticleGroups;
+  /** Newsroom: tag links shown under the article. */
+  tags?: { name: string; href: string }[];
 };
 
 export default function BlogArticle({
@@ -685,13 +756,21 @@ export default function BlogArticle({
   readingMinutes,
   collection = "blogs",
   videoUrl,
+  crumb,
+  groups,
+  tags,
 }: PreviewProps) {
   const { blocks, toc } = useMemo(() => prepareBlocks(content), [content]);
   const banner = coverImage?.src ? coverImage : null;
   const safeAuthor = author?.name ? author : null;
+  const placed = useMemo(() => new Set(content.map((block) => block.type)), [content]);
+  const groupContext = useMemo(() => ({ groups: groups ?? {}, title }), [groups, title]);
+  const g = groupContext.groups;
+  const newsroom = Boolean(groups || tags?.length || content.some((block) => NEWSROOM_BLOCKS.has(block.type)));
 
   return (
-    <MarketContext.Provider value={market}><CollectionContext.Provider value={collection}><article className="ba">
+    <MarketContext.Provider value={market}><CollectionContext.Provider value={collection}><GroupsContext.Provider value={groupContext}><article className="ba">
+      {newsroom && <NewsroomBlocksStyle />}
       <style href="cms-locator-blog-preview-v3" precedence="medium">{`
         .ba { background:#fff; color:#0b1220; }
         .ba * { box-sizing:border-box; }
@@ -719,7 +798,7 @@ export default function BlogArticle({
         <nav className="ba-crumbs" aria-label="Breadcrumb">
           <Link href={countryPath("/", market)}>Homepage</Link>
           <Chevron />
-          <Link href={collectionBase(market, collection)}>{CMS_COLLECTIONS[collection].label}</Link>
+          <Link href={crumb?.href ?? collectionBase(market, collection)}>{crumb?.label ?? CMS_COLLECTIONS[collection].label}</Link>
           <Chevron />
           <span className="cur" aria-current="page">
             {title}
@@ -808,6 +887,14 @@ export default function BlogArticle({
             </section>
           )}
 
+          {g.externalSource && <ExternalSourceCard source={g.externalSource} />}
+          {g.eventDetails && !placed.has("eventDetails") && (
+            <EventCard event={g.eventDetails} upcoming={g.eventUpcoming ?? true} />
+          )}
+          {g.customerProfile && <CustomerProfileCard profile={g.customerProfile} />}
+          {g.releaseNotes && <ReleaseNotesCard notes={g.releaseNotes} />}
+          {g.mainVideo && !placed.has("mainVideo") && <VideoPlayer video={g.mainVideo} title={title} />}
+
           {videoUrl && <ArticleVideo url={videoUrl} title={title} />}
 
           {blocks.map((block, index) => (
@@ -816,6 +903,17 @@ export default function BlogArticle({
               block={block}
             />
           ))}
+
+          {g.documents && g.documents.length > 0 && <DocumentsList documents={g.documents} />}
+          {tags && tags.length > 0 && (
+            <nav className="nb-tags" aria-label="Tags">
+              {tags.map((tag) => (
+                <Link key={tag.href} href={tag.href}>
+                  #{tag.name}
+                </Link>
+              ))}
+            </nav>
+          )}
         </div>
 
         <PreviewSidebar
@@ -825,6 +923,6 @@ export default function BlogArticle({
           showThumbs={Boolean(banner)}
         />
       </div>
-    </article></CollectionContext.Provider></MarketContext.Provider>
+    </article></GroupsContext.Provider></CollectionContext.Provider></MarketContext.Provider>
   );
 }

@@ -475,11 +475,22 @@ test("sitemap fetches each enabled market independently and retains unrelated re
   const l = loader({
     env: { SITE_ENV: "production" },
     fetchImpl: async (input) => {
-      const market = new URL(input).pathname.split("/")[4];
+      const u = new URL(input),
+        market = u.pathname.split("/")[4];
+      if (u.pathname.endsWith("/categories"))
+        return Response.json({
+          success: true,
+          items: [],
+          collections: [
+            { slug: "all", name: "All", articleCount: 2 },
+            { slug: "videos", name: "Videos", articleCount: 0 },
+          ],
+        });
       return Response.json({
         success: true,
         items: [
-          { market, slug: market + "-only", updatedAt: "2025-02-01T00:00:00Z" },
+          { market, slug: market + "-only", category: "blog", updatedAt: "2025-02-01T00:00:00Z" },
+          { market, slug: market + "-news", category: "company-news", updatedAt: "2025-02-01T00:00:00Z" },
         ],
       });
     },
@@ -489,12 +500,12 @@ test("sitemap fetches each enabled market independently and retains unrelated re
   const sitemap = await l.load("src/app/sitemap.ts").default();
   const blogs = sitemap.filter((e) => e.url.includes("/about/newsroom/blog/"));
   assert.equal(blogs.length, 5);
-  // One Blog, one Company News and one Product Updates slug read per enabled market.
+  assert.equal(sitemap.filter((e) => e.url.includes("/about/newsroom/company-news/")).length, 5);
+  // One newsroom slug read and one category read per enabled market.
   const paths = l.requests.map(([input]) => new URL(input).pathname);
-  assert.equal(paths.filter((p) => p.endsWith("/blogs/slugs")).length, 5);
-  assert.equal(paths.filter((p) => p.endsWith("/company-news/slugs")).length, 5);
-  assert.equal(paths.filter((p) => p.endsWith("/product-updates/slugs")).length, 5);
-  assert.equal(l.requests.length, 15);
+  assert.equal(paths.filter((p) => p.endsWith("/newsroom/slugs")).length, 5);
+  assert.equal(paths.filter((p) => p.endsWith("/categories")).length, 5);
+  assert.equal(l.requests.length, 10);
   for (const m of markets) {
     const prefix = m === "global" ? "" : "/" + m;
     assert.ok(

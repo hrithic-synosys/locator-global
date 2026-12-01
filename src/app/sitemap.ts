@@ -2,12 +2,8 @@ import type { MetadataRoute } from "next";
 import { siteUrl } from "@/config/site";
 import { DEVICES } from "@/components/service/tracking-devices/devices-data";
 import { JOBS } from "@/components/about/career/jobs-data";
-import {
-  getBlogSlugs,
-  getCompanyNewsSlugs,
-  getProductUpdateSlugs,
-} from "@/lib/cms-blog/client";
-import { blogHref, companyNewsHref, productUpdateHref } from "@/lib/cms-blog/urls";
+import { getCategories, getNewsroomSlugs } from "@/lib/cms-newsroom/client";
+import { articleHref } from "@/lib/cms-newsroom/urls";
 import { INDUSTRIES } from "@/components/industries/industries-data";
 import { countries, countryCodes } from "@/config/countries";
 import { canIndex, hasIndexableMarkets } from "@/config/indexing";
@@ -62,79 +58,56 @@ const ROUTES: { path: string; priority: number }[] = [
 export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!hasIndexableMarkets()) return [];
-  const blogs = (
+  // Newsroom articles of every category, one /newsroom/slugs read per enabled
+  // market (like the Blog feed before it, a failed read fails the sitemap so
+  // crawlers retry instead of seeing every article disappear).
+  const enabled = countryCodes.filter((market) => countries[market].enabled);
+  const articles = (
     await Promise.all(
-      countryCodes
-        .filter((market) => countries[market].enabled)
-        .map(async (market) =>
-          (await getBlogSlugs(market))
-            .filter((post) =>
-              canIndex(market, "/about/newsroom/blog/" + post.slug)
-            )
-            .map((post) => ({
-              url: siteUrl + blogHref(market, post.slug),
-              lastModified: post.updatedAt,
-              changeFrequency: "weekly" as const,
-              priority: 0.7,
-            }))
-        )
+      enabled.map(async (market) =>
+        (await getNewsroomSlugs(market))
+          .filter((post) =>
+            canIndex(market, `/about/newsroom/${post.category}/${post.slug}`)
+          )
+          .map((post) => ({
+            url: siteUrl + articleHref(market, post.category, post.slug),
+            lastModified: post.updatedAt,
+            changeFrequency: "weekly" as const,
+            priority: post.category === "blog" ? 0.7 : 0.6,
+          }))
+      )
     )
   ).flat();
-  // Company News is a secondary feed: an outage in one market omits only its
-  // stories for this request instead of failing the whole sitemap.
-  const companyNews = (
+  // Landing pages of categories created in the CMS (the built-in ones are in
+  // ROUTES). A secondary list: an outage omits them for this request only.
+  const listed = new Set(ROUTES.map((route) => route.path));
+  const categoryPages = (
     await Promise.all(
-      countryCodes
-        .filter((market) => countries[market].enabled)
-        .map(async (market) => {
-          let items: Awaited<ReturnType<typeof getCompanyNewsSlugs>>;
-          try {
-            items = await getCompanyNewsSlugs(market);
-          } catch {
-            return [];
-          }
-          return items
-            .filter((post) =>
-              canIndex(market, "/about/newsroom/company-news/" + post.slug)
-            )
-            .map((post) => ({
-              url: siteUrl + companyNewsHref(market, post.slug),
-              lastModified: post.updatedAt,
-              changeFrequency: "weekly" as const,
-              priority: 0.6,
-            }));
-        })
-    )
-  ).flat();
-  // Product Updates follows the same rule as Company News.
-  const productUpdates = (
-    await Promise.all(
-      countryCodes
-        .filter((market) => countries[market].enabled)
-        .map(async (market) => {
-          let items: Awaited<ReturnType<typeof getProductUpdateSlugs>>;
-          try {
-            items = await getProductUpdateSlugs(market);
-          } catch {
-            return [];
-          }
-          return items
-            .filter((post) =>
-              canIndex(market, "/about/newsroom/product-updates/" + post.slug)
-            )
-            .map((post) => ({
-              url: siteUrl + productUpdateHref(market, post.slug),
-              lastModified: post.updatedAt,
-              changeFrequency: "weekly" as const,
-              priority: 0.6,
-            }));
-        })
+      enabled.map(async (market) => {
+        let result: Awaited<ReturnType<typeof getCategories>>;
+        try {
+          result = await getCategories(market);
+        } catch {
+          return [];
+        }
+        return [
+          ...result.items
+            .filter((category) => category.showInNewsroom && category.articleCount)
+            .map((category) => `/about/newsroom/${category.slug}`),
+          ...(result.collections.videos > 0 ? ["/about/newsroom/videos"] : []),
+        ]
+          .filter((path) => !listed.has(path) && canIndex(market, path))
+          .map((path) => ({
+            url: siteUrl + countryPath(path, market),
+            changeFrequency: "weekly" as const,
+            priority: 0.6,
+          }));
+      })
     )
   ).flat();
   return [
-    ...blogs,
-    ...companyNews,
-    ...productUpdates,
+    ...articles,
+    ...categoryPages,
     ...countryCodes.flatMap((country) =>
       [
         ...ROUTES,

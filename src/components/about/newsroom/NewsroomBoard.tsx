@@ -2,32 +2,20 @@
 /* eslint-disable @next/next/no-img-element -- Validated CMS images keep their original host. */
 
 import CountryAnchor from '@/components/country/CountryAnchor'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import Image from 'next/image'
 import Link from '@/components/country/CountryLink'
 import NewsroomRail from './NewsroomRail'
-// import SocialCard from './SocialCard'
-import NewsroomWatch from './NewsroomWatch'
 import {
   CATEGORY_COLOR,
   CATEGORY_LABEL,
-  MEDIA_MENTIONS,
-  NEWS_ITEMS,
-  RELEASE_TIMELINE,
   SOCIAL_POSTS,
-  TABS,
-  UPCOMING_EVENTS,
-  type NewsCategory,
   type NewsItem,
   type SocialPost,
 } from './newsroom-data'
-import { blogBase, companyNewsBase, productUpdatesBase } from '@/lib/cms-blog/urls'
-import { useCountry } from '@/components/country/CountryProvider'
 import SocialPreviewCard from './SocialPreviewCard'
 
 const EASE = 'cubic-bezier(.22,.61,.36,1)'
-
-type Tab = NewsCategory | 'all'
 
 // Social networks share the standard card shell; only the chip colour/label
 // and the byline change, so posts sit in the same 3-up grid as every other tab.
@@ -58,23 +46,6 @@ function SocialGridCard({ post }: { post: SocialPost }) {
         <span className="nrb-card-more">View on {net.label} →</span>
       </div>
     </CountryAnchor>
-  )
-}
-
-/**
- * Splits a featured title on its em dash and tints the trailing half — the event
- * name — in the site blue, so the headline reads as "lead-in, then the thing".
- * Titles without an em dash are returned untouched, so this stays a no-op for
- * every other item that might be promoted into the featured slot.
- */
-function renderHeroTitle(title: string) {
-  const i = title.indexOf('—')
-  if (i === -1) return title
-  return (
-    <>
-      {title.slice(0, i + 1)}
-      <span className="nrb-hero-title-accent">{title.slice(i + 1)}</span>
-    </>
   )
 }
 
@@ -117,32 +88,34 @@ function Card({ item, size = 'md' }: { item: NewsItem; size?: 'md' | 'lg' }) {
 
 export { Card as NewsroomCard }
 
+/** A CMS-backed tab: one newsroom category (or the Videos collection). */
+export type BoardTab = {
+  id: string
+  label: string
+  /** Full listing of the tab, linked from its header. */
+  href: string
+  viewAll: string
+  /** Server-rendered feed, streamed in its own Suspense boundary. */
+  content: ReactNode
+}
+
+/**
+ * Newsroom board. "All" shows the CMS All collection, then one tab per
+ * newsroom category of this market (in the CMS order, only categories with
+ * published articles), Videos when there are videos, and the social feed.
+ * Every CMS panel is rendered on the server; an outage in one never blocks
+ * the others or the page.
+ */
 export default function NewsroomBoard({
-  blogs = [],
-  blogPanel,
-  companyNewsPanel,
-  productUpdatesPanel,
+  allPanel,
+  tabs = [],
 }: {
-  blogs?: NewsItem[]
-  blogPanel?: ReactNode
-  /** CMS-backed Company News (loads in its own Suspense boundary). */
-  companyNewsPanel?: ReactNode
-  /** CMS-backed Product Updates for the Product Updates tab (own Suspense boundary). */
-  productUpdatesPanel?: ReactNode
+  allPanel?: ReactNode
+  tabs?: BoardTab[]
 }) {
-  const { code: market } = useCountry();
-  const [tab, setTab] = useState<Tab>('all')
-
-  // Blog lives in its own array (it is editorial, not news), so the pool the
-  // filter runs over depends on which tab is active.
-  const pool = useMemo(() => {
-    if (tab === 'blog') return blogs
-    if (tab === 'all') return NEWS_ITEMS
-    return NEWS_ITEMS.filter((i) => i.category === tab)
-  }, [tab, blogs])
-
-  const featured = NEWS_ITEMS.find((i) => i.featured) ?? NEWS_ITEMS[0]
-  const highlights = NEWS_ITEMS.filter((i) => !i.featured).slice(0, 3)
+  const [tab, setTab] = useState<string>('all')
+  const active = tabs.find((t) => t.id === tab)
+  const tabList = [{ id: 'all', label: 'All' }, ...tabs, { id: 'social', label: 'Social Feed' }]
 
   return (
     <section id="newsroom-feed" className="nrb">
@@ -394,7 +367,7 @@ export default function NewsroomBoard({
 
       <div className="nrb-inner">
         <div className="nrb-tabs" role="tablist" aria-label="Newsroom categories">
-          {TABS.map((t) => (
+          {tabList.map((t) => (
             <button
               key={t.id}
               role="tab"
@@ -408,182 +381,48 @@ export default function NewsroomBoard({
           ))}
         </div>
 
-        {tab === 'videos' ? (
-          <div className="nrb-watch">
-            <NewsroomWatch />
-          </div>
-        ) : (
         <div className="nrb-cols">
           <div className="nrb-main">
-            <div className="nrb-swap" key={tab}>
-            {tab === 'all' && (
-              <>
-                <CountryAnchor
-                  href={featured.href}
-                  className="nrb-hero-card"
-                  style={featured.fit === 'contain' && featured.imageAspect ? { aspectRatio: featured.imageAspect } : undefined}
-                >
-                  <Image
-                    src={featured.image}
-                    alt=""
-                    fill
-                    priority
-                    style={{ objectFit: featured.fit ?? 'cover' }}
-                    sizes="(max-width: 1040px) 100vw, 880px"
-                  />
-                  <div className="nrb-hero-scrim" />
-                  <div className="nrb-hero-content">
-                    <span className="nrb-hero-chip">Featured Story</span>
-                    <span className="nrb-hero-date">{featured.date}</span>
-                    <h2 className="nrb-hero-title">{renderHeroTitle(featured.title)}</h2>
-                    <p className="nrb-hero-excerpt">{featured.excerpt}</p>
-                    <span className="nrb-hero-more">Read Full Story →</span>
+            <div className="nrb-swap" key={tab} role="tabpanel" aria-label={tabList.find((t) => t.id === tab)?.label}>
+              {tab === 'all' && allPanel}
+
+              {tab === 'social' && (
+                <>
+                  <p className="nrb-feed-note">
+                    <i />
+                    Latest posts from Locator across LinkedIn, Instagram, Facebook, X, and YouTube
+                  </p>
+                  {/* Highlights: three compact cards across the top. */}
+                  <div className="nrb-grid">
+                    {SOCIAL_POSTS.slice(0, 3).map((p) => (
+                      <SocialGridCard key={p.id} post={p} />
+                    ))}
                   </div>
-                </CountryAnchor>
-
-                {/* <div className="nrb-grid">
-                  {highlights.map((item) => (
-                    <Card key={item.id} item={item} />
-                  ))}
-                </div>
-
-                <div className="nrb-panels">
-                  <div className="nrb-panel">
-                    <div className="nrb-panel-head">
-                      <h3>Latest Product Updates</h3>
-                      <button type="button" style={{ all: 'unset', cursor: 'pointer', fontSize: 'var(--f-12)', fontWeight: 700, color: '#1360ee' }} onClick={() => setTab('product')}>
-                        View All →
-                      </button>
-                    </div>
-                    <div className="nrb-tl">
-                      {RELEASE_TIMELINE.map((r) => (
-                        <a key={r.version} href={r.href} className="nrb-tl-row">
-                          <div className="nrb-tl-ver">
-                            <b>{r.version}</b>
-                            {r.latest && <span className="nrb-tl-latest">Latest</span>}
-                            <span>{r.date}</span>
-                          </div>
-                          <div>
-                            <p className="nrb-tl-title">{r.title}</p>
-                            <p className="nrb-tl-body">{r.body}</p>
-                          </div>
-                          <span className="nrb-tl-link">Read More →</span>
-                        </a>
-                      ))}
-                    </div>
+                  {/* Full LinkedIn-style feed below the highlights. */}
+                  <div className="nrb-feed">
+                    {SOCIAL_POSTS.slice(3).map((p) => (
+                      <SocialPreviewCard key={p.id} post={p} />
+                    ))}
                   </div>
+                </>
+              )}
 
-                  <div className="nrb-panel">
-                    <div className="nrb-panel-head">
-                      <h3>Upcoming Events</h3>
-                      <button type="button" style={{ all: 'unset', cursor: 'pointer', fontSize: 'var(--f-12)', fontWeight: 700, color: '#1360ee' }} onClick={() => setTab('events')}>
-                        View All →
-                      </button>
-                    </div>
-                    <div className="nrb-ev">
-                      {UPCOMING_EVENTS.map((e) => (
-                        <div key={e.title} className="nrb-ev-row">
-                          <div className="nrb-ev-date">
-                            <b>{e.day}</b>
-                            <span>{e.month}</span>
-                          </div>
-                          <div>
-                            <p className="nrb-ev-title">{e.title}</p>
-                            <p className="nrb-ev-meta">{e.meta}</p>
-                          </div>
-                          <a href={e.href} className="nrb-ev-cta">{e.cta}</a>
-                        </div>
-                      ))}
-                    </div>
+              {active && (
+                <>
+                  <div className="nrb-section-head">
+                    <h2>{active.label}</h2>
+                    <Link href={active.href} className="nrb-viewall">
+                      {active.viewAll}
+                    </Link>
                   </div>
-                </div> */}
-              </>
-            )}
-
-            {tab === 'social' && (
-              <>
-                <p className="nrb-feed-note">
-                  <i />
-                  Latest posts from Locator across LinkedIn, Instagram, Facebook, X, and YouTube
-                </p>
-                {/* Highlights: three compact cards across the top. */}
-                <div className="nrb-grid">
-                  {SOCIAL_POSTS.slice(0, 3).map((p) => (
-                    <SocialGridCard key={p.id} post={p} />
-                  ))}
-                </div>
-                {/* Full LinkedIn-style feed below the highlights. */}
-                <div className="nrb-feed">
-                  {SOCIAL_POSTS.slice(3).map((p) => (
-                    // <SocialCard key={p.id} post={p} />
-                    <SocialPreviewCard key={p.id} post={p} />
-                  ))}
-                </div>
-              </>
-            )}
-
-            {tab === 'media' && (
-              <div className="nrb-media">
-                {MEDIA_MENTIONS.map((m) => (
-                  <CountryAnchor key={m.id} href={m.href} target="_blank" rel="noopener noreferrer" className="nrb-card">
-                    <div className="nrb-card-media">
-                      <Image src={m.image} alt="" fill sizes="(max-width: 700px) 100vw, 400px" />
-                      <span className="nrb-chip" style={{ background: '#475569' }}>{m.publication}</span>
-                    </div>
-                    <div className="nrb-card-body">
-                      <span className="nrb-card-date">{m.date}</span>
-                      <h3 className="nrb-card-title">{m.title}</h3>
-                      <span className="nrb-card-more">Read Article →</span>
-                    </div>
-                  </CountryAnchor>
-                ))}
-              </div>
-            )}
-
-            {tab === 'blog' && (
-              <div className="nrb-section-head">
-                <h2>From the Locator blog</h2>
-                <Link href={blogBase(market)} className="nrb-viewall">
-                  View all articles →
-                </Link>
-              </div>
-            )}
-
-            {tab === 'company' && companyNewsPanel && (
-              <div className="nrb-section-head">
-                <h2>Company News</h2>
-                <Link href={companyNewsBase(market)} className="nrb-viewall">
-                  View all company news →
-                </Link>
-              </div>
-            )}
-
-            {tab === 'product' && productUpdatesPanel && (
-              <div className="nrb-section-head">
-                <h2>Product Updates</h2>
-                <Link href={productUpdatesBase(market)} className="nrb-viewall">
-                  View all product updates →
-                </Link>
-              </div>
-            )}
-
-            {tab !== 'all' && tab !== 'social' && tab !== 'media' && (
-              tab === 'blog' && blogPanel ? blogPanel : tab === 'company' && companyNewsPanel ? companyNewsPanel : tab === 'product' && productUpdatesPanel ? productUpdatesPanel : pool.length === 0 ? (
-                <p className="nrb-empty">Nothing published in this category yet — check back soon.</p>
-              ) : (
-                <div className="nrb-grid">
-                  {pool.map((item) => (
-                    <Card key={item.id} item={item} />
-                  ))}
-                </div>
-              )
-            )}
+                  {active.content}
+                </>
+              )}
             </div>
           </div>
 
           <NewsroomRail />
         </div>
-        )}
       </div>
     </section>
   )

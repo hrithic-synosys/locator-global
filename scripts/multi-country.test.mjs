@@ -19,6 +19,7 @@ function load(filename) {
   }).outputText;
   vm.runInNewContext(code, { exports, URL, process: testProcess, require: id => {
     if (id === '@/lib/cms-blog/client') return { getBlogSlugs: async () => [] };
+    if (id === '@/lib/cms-newsroom/client') return { getNewsroomSlugs: async () => [], getCategories: async () => ({ items: [], collections: { all: 0, videos: 0 } }) };
     if (id.startsWith('.') || id.startsWith('@/')) {
       const target = id.startsWith('@/') ? path.resolve('src', id.slice(2)) : path.resolve(path.dirname(file), id);
       return load(`${target}.ts`);

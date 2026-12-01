@@ -1,19 +1,21 @@
 import "server-only";
 import { connection } from "next/server";
 import type { CountryCode } from "../../config/countries";
-import { listBlogs } from "./client";
+import { listCategoryArticles } from "../cms-newsroom/client";
+import { teaserCmsCard } from "../cms-newsroom/cards";
 import { blogHref, companyNewsHref, dateLabel, productUpdateHref } from "./urls";
 import type { CmsCard, CompanyNewsCard, ProductUpdateCard } from "./types";
 
 /** Secondary feeds can fail locally without taking commercial pages down.
- * Callers must display the unavailable state, never masquerade it as empty. */
+ * Callers must display the unavailable state, never masquerade it as empty.
+ * Reads the newsroom Blog category (same per-market cache and webhook as the
+ * newsroom) and keeps the established Blog card shape for the teasers. */
 export async function teaserBlogs(market: CountryCode, limit: number) {
   await connection();
   try {
-    return {
-      items: (await listBlogs(market, 1, limit)).items,
-      unavailable: false,
-    };
+    const result = await listCategoryArticles(market, "blog", 1, limit);
+    // null: the Blog category isn't public in this market, which is empty, not an outage.
+    return { items: (result?.items ?? []).map(teaserCmsCard), unavailable: false };
   } catch {
     return { items: [] as CmsCard[], unavailable: true };
   }
