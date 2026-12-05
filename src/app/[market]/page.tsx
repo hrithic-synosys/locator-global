@@ -51,7 +51,8 @@ export default async function Home({ params }: { params: Promise<{ market: Count
 
       <ScrollShowcase />
       <FeatureSlider />
-      <SmartIoT />
+      {/* Global drops the "UAE" from the heading; it still ends "with Real-Time Control". */}
+      <SmartIoT {...(market === 'global' ? { heading: 'Smart IoT & GPS Asset Tracking Solutions' } : {})} />
       <AnimatedGlobeHero />
       <VideoHeroSection />
       <TestimonialCarousel />
