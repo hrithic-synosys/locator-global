@@ -79,9 +79,14 @@ const CHANNELS: Channel[] = [
   },
 ]
 
-export default function ContactChannels() {
-  return (
-    <section className="ctc">
+/**
+ * `section` (default): the full-width row of four cards.
+ * `stack`: the same heading and cards stacked in one column, for the column
+ * beside the contact form (Global contact page).
+ */
+export default function ContactChannels({ variant = 'section' }: { variant?: 'section' | 'stack' } = {}) {
+  const stack = variant === 'stack'
+  const styles = (
       <style href="ct-contactchannels" precedence="medium">{`
         .ctc {
           position: relative; overflow: hidden;
@@ -213,9 +218,35 @@ export default function ContactChannels() {
           .ctc-ic, .ctc-meta, .ctc-action { transition: none; }
         }
       `}</style>
-
-      <div className="ctc-inner">
-        <div className="ctc-head" data-reveal>
+  )
+  const stackStyles = stack && (
+      <style href="ct-contactchannels-stack" precedence="medium">{`
+        /* Column beside the form: the heading lines up with the form card's
+           eyebrow (same top padding) and each card becomes a row, icon left. */
+        .ctc-stack { display: flex; flex-direction: column; height: 100%; padding-top: clamp(22px,3vw,40px); }
+        .ctc-stack .ctc-head { margin-bottom: clamp(18px,2.2vw,26px); }
+        .ctc-stack .ctc-grid { grid-template-columns: 1fr; gap: clamp(12px,1.3vw,16px); }
+        .ctc-stack .ctc-card {
+          display: grid; grid-template-columns: 52px minmax(0,1fr); column-gap: clamp(14px,1.6vw,18px);
+          align-content: start; height: auto;
+          padding: clamp(18px,1.9vw,22px) clamp(18px,2vw,24px);
+        }
+        .ctc-stack .ctc-card > * { grid-column: 2; }
+        .ctc-stack .ctc-card > .ctc-ic { grid-column: 1; grid-row: 1 / span 5; margin-bottom: 0; }
+        .ctc-stack .ctc-name { margin-top: 4px; }
+        .ctc-stack .ctc-desc { margin: 6px 0 12px; }
+        .ctc-stack .ctc-meta { justify-self: start; margin-bottom: 12px; }
+        .ctc-stack .ctc-action { justify-self: start; margin-top: 0; }
+        @media (max-width: 940px) {
+          .ctc-stack { padding-top: 8px; }
+          .ctc-stack .ctc-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+        }
+        @media (max-width: 600px) { .ctc-stack .ctc-grid { grid-template-columns: 1fr; } }
+      `}</style>
+  )
+  const content = (
+      <>
+        <div className="ctc-head" {...(stack ? {} : { 'data-reveal': true })}>
           <span className="ctc-eyebrow"><i />How can we help</span>
           <h2 className="ctc-title">Pick the fastest way to reach us</h2>
           <p className="ctc-sub">
@@ -229,8 +260,8 @@ export default function ContactChannels() {
               key={c.label}
               href={c.href}
               className="ctc-card"
-              data-reveal
-              data-reveal-delay={i * 90}
+              // Stacked, the column itself reveals (it sits in the form's aside).
+              {...(stack ? {} : { 'data-reveal': true, 'data-reveal-delay': i * 90 })}
               // The card's own brand pair. It is deliberately NOT --ctc-from/--ctc-to:
               // those are what everything paints with, and an inline value would
               // outrank the :hover rule that swaps them, making the reveal
@@ -252,8 +283,21 @@ export default function ContactChannels() {
             </a>
           ))}
         </div>
+      </>
+  )
 
+  if (stack)
+    return (
+      <div className="ctc-stack">
+        {styles}
+        {stackStyles}
+        {content}
       </div>
+    )
+  return (
+    <section className="ctc">
+      {styles}
+      <div className="ctc-inner">{content}</div>
     </section>
   )
 }

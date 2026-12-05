@@ -71,7 +71,11 @@ const TOPICS = [
 const ACCEPT = '.pdf,.doc,.docx,.jpg,.jpeg,.png'
 const MAX_MB = 10
 
-export default function ContactForm() {
+/**
+ * `aside` replaces the map in the right-hand column (the Global contact page
+ * puts the contact channels there); without it the map shows as before.
+ */
+export default function ContactForm({ aside }: { aside?: React.ReactNode } = {}) {
   const [turnstileToken, setTurnstileToken] = useState('')
   const [verificationAttempt, setVerificationAttempt] = useState(0)
   const [sent, setSent] = useState(false)
@@ -363,8 +367,9 @@ export default function ContactForm() {
           )}
         </div>
 
-        {/* Right — map (the details themselves live in the horizontal bar above) */}
+        {/* Right — the supplied aside, else the map */}
         <div className="ctf-aside" data-reveal="right">
+          {aside ?? (
           <div className="ctf-map">
             <iframe
               title="Locator GPS Tracker for Car Dubai — Map"
@@ -384,6 +389,7 @@ export default function ContactForm() {
               Get directions
             </a>
           </div>
+          )}
         </div>
       </div>
     </section>

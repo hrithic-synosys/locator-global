@@ -5,6 +5,7 @@ import ScrollReveal from '@/components/software/ScrollReveal'
 import ContactHero from '@/components/contact/ContactHero'
 import ContactOffices from '@/components/contact/ContactOffices'
 import GlobalContactOffices from '@/components/contact/GlobalContactOffices'
+import GlobalContactHQ from '@/components/contact/GlobalContactHQ'
 import ContactChannels from '@/components/contact/ContactChannels'
 import ContactSocial from '@/components/contact/ContactSocial'
 import ContactForm from '@/components/contact/ContactForm'
@@ -27,11 +28,26 @@ const pageMetadata: Metadata = {
 
 export default async function ContactPage({ params }: { params: Promise<{ market: CountryCode }> }) {
   const { market } = await params
+  // Global: head office and map, the form with the contact channels beside it,
+  // then the regional offices. Country pages keep their original order.
+  if (market === 'global')
+    return (
+      <main style={{ background: '#ffffff', minHeight: '100vh', overflowX: 'clip' }}>
+        <ScrollReveal />
+        <ContactHero />
+        <GlobalContactHQ />
+        <ContactForm aside={<ContactChannels variant="stack" />} />
+        <GlobalContactOffices />
+        <ContactPresence />
+        <ContactSocial />
+        <Footer />
+      </main>
+    )
   return (
     <main style={{ background: '#ffffff', minHeight: '100vh', overflowX: 'clip' }}>
       <ScrollReveal />
       <ContactHero />
-      {market === 'global' ? <GlobalContactOffices /> : <ContactOffices />}
+      <ContactOffices />
       <ContactForm />
       <ContactPresence />
       <ContactChannels />

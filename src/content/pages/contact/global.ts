@@ -11,25 +11,15 @@ type Office = {
 
 // City-level placeholders can be replaced with verified street addresses.
 export const globalOffices: Office[] = [
-  {
-    id: 'dubai',
-    city: 'Dubai',
-    country: 'UAE',
-    region: 'United Arab Emirates',
-    flag: '/flags/uae.svg',
-    image: '/contact/dubai-office.webp',
-    address: 'City Tower 2, Sheikh Zayed Road, Trade Centre First, Dubai, UAE',
-    badge: 'Head Office',
-  },
   // {
-  //   id: 'abu-dhabi',
-  //   city: 'Abu Dhabi',
+  //   id: 'dubai',
+  //   city: 'Dubai',
   //   country: 'UAE',
   //   region: 'United Arab Emirates',
   //   flag: '/flags/uae.svg',
-  //   image: '/contact/abu-dhabi-office.webp',
-  //   address: 'Mazyad Mall, Mohammed Bin Zayed City, Abu Dhabi, UAE',
-  //   badge: 'Regional Office',
+  //   image: '/contact/dubai-office.webp',
+  //   address: 'City Tower 2, Sheikh Zayed Road, Trade Centre First, Dubai, UAE',
+  //   badge: 'Head Office',
   // },
   {
     id: 'riyadh',
@@ -76,5 +66,15 @@ export const globalOffices: Office[] = [
     image: '/contact/calicut-office.webp',
     address: 'Calicut, Kerala, India',
     badge: 'Backend Operations',
+  },
+  {
+    id: 'abu-dhabi',
+    city: 'Abu Dhabi',
+    country: 'UAE',
+    region: 'United Arab Emirates',
+    flag: '/flags/uae.svg',
+    image: '/contact/abu-dhabi-office.webp',
+    address: 'Mazyad Mall, Mohammed Bin Zayed City, Abu Dhabi, UAE',
+    badge: 'Regional Office',
   },
 ]
