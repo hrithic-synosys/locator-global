@@ -1,9 +1,11 @@
 import { countries, countryCodes, type CountryCode } from './countries';
 import { isRegulatoryPageReady } from './regulatory';
 
-// Deliberately empty until each market's copied content has been reviewed.
+// A market is indexed only once its content has been reviewed. Global is
+// reviewed and live; the country markets stay out (they are also switched off
+// in countries.ts). Indexing still requires SITE_ENV=production.
 export const indexing: Record<CountryCode, { ready: boolean; pages: readonly string[] }> = {
-  global: { ready: false, pages: [] },
+  global: { ready: true, pages: [] },
   sa: { ready: false, pages: [] },
   qa: { ready: false, pages: [] },
   kw: { ready: false, pages: [] },

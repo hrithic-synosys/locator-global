@@ -32,6 +32,24 @@ function load(filename) {
 const { countries, countryCodes, isCountryCode, resolveCountry } = load('src/config/countries.ts');
 const { countryPath, stripCountry, switchCountryPath } = load('src/lib/country/paths.ts');
 
+// The Global-only launch switches the country markets off (countries.ts) and
+// indexes Global (indexing.ts); it is tested at the end of this file. The market
+// machinery tests run in the state they were written for: every market switched
+// on and nothing indexed yet. Both settings are restored afterwards.
+function withAllMarkets(fn) {
+  return async () => {
+    const { indexing } = load('src/config/indexing.ts');
+    const enabled = countryCodes.map(code => countries[code].enabled), globalReady = indexing.global.ready;
+    for (const code of countryCodes) countries[code].enabled = true;
+    indexing.global.ready = false;
+    try { await fn(); } finally {
+      countryCodes.forEach((code, i) => { countries[code].enabled = enabled[i]; });
+      indexing.global.ready = globalReady;
+      testProcess.env.SITE_ENV = 'development';
+    }
+  };
+}
+
 test('only the five intended markets exist; flags are real local assets', () => {
   assert.deepEqual([...countryCodes], ['global', 'sa', 'qa', 'kw', 'om']);
   for (const code of countryCodes) assert.ok(fs.existsSync(`public${countries[code].flag}`));
@@ -87,7 +105,7 @@ test('exclusive routes require explicit ownership and never fall back across mar
   delete exclusivePages['/qatar-compliance'];
 });
 
-test('metadata preserves copy, scopes canonical/OG, defaults to noindex and emits no hreflang', () => {
+test('metadata preserves copy, scopes canonical/OG, defaults to noindex and emits no hreflang', withAllMarkets(() => {
   const { marketMetadata } = load('src/lib/country/metadata.ts');
   const { indexing, canIndex } = load('src/config/indexing.ts');
   const original = { title: 'Existing title', description: 'Existing copy', openGraph: { type: 'article', images: ['/original.webp'] } };
@@ -109,7 +127,7 @@ test('metadata preserves copy, scopes canonical/OG, defaults to noindex and emit
   assert.equal(canIndex('kw', '/contact'), false);
   indexing.qa.pages = [];
   testProcess.env.SITE_ENV = 'development';
-});
+}));
 
 test('proxy rewrites only global page URLs and preserves queries; API/assets stay at root', () => {
   const { proxy } = load('src/proxy.ts');
@@ -123,7 +141,7 @@ test('proxy rewrites only global page URLs and preserves queries; API/assets sta
   assert.equal(proxy(new NextRequest('https://locatorglobal.com/global/contact')).headers.get('x-middleware-rewrite'), 'https://locatorglobal.com/global/__unavailable__');
 });
 
-test('sitemap and robots advertise only explicitly ready real market pages', async () => {
+test('sitemap and robots advertise only explicitly ready real market pages', withAllMarkets(async () => {
   const sitemap = load('src/app/sitemap.ts').default;
   const robots = load('src/app/robots.ts').default;
   const { indexing } = load('src/config/indexing.ts');
@@ -143,7 +161,7 @@ test('sitemap and robots advertise only explicitly ready real market pages', asy
   indexing.qa.ready = false;
   indexing.qa.pages = [];
   testProcess.env.SITE_ENV = 'development';
-});
+}));
 
 test('global regulatory navigation is one link; all countries temporarily share four entries', () => {
   const { getRegulatoryNavigation, isRegulatoryNavigationActive } = load('src/config/regulatory.ts');
@@ -160,7 +178,7 @@ test('global regulatory navigation is one link; all countries temporarily share 
   }
 });
 
-test('removing a Qatar entry blocks its route and leaves every other market unchanged', () => {
+test('removing a Qatar entry blocks its route and leaves every other market unchanged', withAllMarkets(() => {
   const { regulatoryNavigation, isRegulatoryPageAvailable } = load('src/config/regulatory.ts');
   const { requireRegulatoryPage } = load('src/lib/country/regulatory.ts');
   const { proxy } = load('src/proxy.ts');
@@ -174,9 +192,9 @@ test('removing a Qatar entry blocks its route and leaves every other market unch
     for (const code of ['kw', 'om', 'sa']) assert.equal(isRegulatoryPageAvailable(code, '/shahin'), true);
     assert.equal(isRegulatoryPageAvailable('global', '/shahin'), false);
   } finally { regulatoryNavigation.qa = original; }
-});
+}));
 
-test('regulatory placeholders stay out of indexing and sitemap even when a whole market is enabled', async () => {
+test('regulatory placeholders stay out of indexing and sitemap even when a whole market is enabled', withAllMarkets(async () => {
   const { indexing, canIndex } = load('src/config/indexing.ts');
   const { regulatoryNavigation } = load('src/config/regulatory.ts');
   const { marketMetadata } = load('src/lib/country/metadata.ts');
@@ -205,7 +223,7 @@ test('regulatory placeholders stay out of indexing and sitemap even when a whole
     regulatoryNavigation.qa = original;
     testProcess.env.SITE_ENV = 'development';
   }
-});
+}));
 
 test('new regulatory exclusive pages require both a country menu entry and route registration', () => {
   const { regulatoryNavigation, isRegulatoryPageAvailable } = load('src/config/regulatory.ts');
@@ -258,4 +276,47 @@ test('Global regulatory metadata and sitemap use the new canonical while readine
     assert.ok(entries.some(e => e.url === 'https://locatorglobal.com' + url));
     assert.ok(!entries.some(e => e.url === 'https://locatorglobal.com/regulatory'));
   } finally { indexing.global = old; testProcess.env.SITE_ENV = 'development'; }
+});
+
+test('Global-only launch: only Global is public and indexed; country URLs redirect temporarily to Global', async () => {
+  const { proxy } = load('src/proxy.ts');
+  const { NextRequest } = nodeRequire('next/server');
+  const { indexing, canIndex, hasIndexableMarkets } = load('src/config/indexing.ts');
+  assert.deepEqual([...countryCodes.filter(code => countries[code].enabled)], ['global']);
+  assert.equal(indexing.global.ready, true);
+  for (const code of ['sa', 'qa', 'kw', 'om']) assert.equal(indexing[code].ready, false);
+  const redirect = route => {
+    const response = proxy(new NextRequest(`https://locatorglobal.com${route}`));
+    assert.equal(response.status, 307, route);
+    assert.equal(response.headers.get('x-middleware-rewrite'), null);
+    return response.headers.get('location');
+  };
+  assert.equal(redirect('/qa/contact?campaign=one'), 'https://locatorglobal.com/contact?campaign=one');
+  assert.equal(redirect('/sa'), 'https://locatorglobal.com/');
+  assert.equal(redirect('/kw/'), 'https://locatorglobal.com/');
+  assert.equal(redirect('/om/service/fleet-telematics'), 'https://locatorglobal.com/service/fleet-telematics');
+  assert.equal(redirect('/sa/about/newsroom/blog/some-article'), 'https://locatorglobal.com/about/newsroom/blog');
+  assert.equal(redirect('/qa/about/newsroom/events?page=2'), 'https://locatorglobal.com/about/newsroom/events');
+  assert.equal(redirect('/kw/regulatory'), 'https://locatorglobal.com/gps-tracking-regulatory-compliance');
+  assert.equal(redirect('/om/shahin'), 'https://locatorglobal.com/gps-tracking-regulatory-compliance');
+  // Global pages, APIs, assets and look-alike paths are untouched.
+  assert.equal(proxy(new NextRequest('https://locatorglobal.com/contact')).headers.get('x-middleware-rewrite'), 'https://locatorglobal.com/global/contact');
+  for (const route of ['/api/contact', '/flags/qatar.svg', '/sitemap.xml', '/qatar']) assert.notEqual(proxy(new NextRequest(`https://locatorglobal.com${route}`)).status, 307, route);
+  // Indexing needs production; countries are never indexed.
+  assert.equal(canIndex('global', '/contact'), false);
+  assert.equal(hasIndexableMarkets(), false);
+  testProcess.env.SITE_ENV = 'production';
+  try {
+    assert.equal(canIndex('global', '/contact'), true);
+    assert.equal(canIndex('global', '/gps-tracking-regulatory-compliance'), true);
+    assert.equal(canIndex('global', '/shahin'), false);
+    assert.equal(canIndex('qa', '/contact'), false);
+    assert.equal(load('src/lib/country/metadata.ts').marketMetadata({ title: 'x' }, 'global', '/contact').robots.index, true);
+    assert.equal(load('src/app/robots.ts').default().sitemap, 'https://locatorglobal.com/sitemap.xml');
+    const urls = (await load('src/app/sitemap.ts').default()).map(entry => entry.url);
+    for (const url of ['https://locatorglobal.com/', 'https://locatorglobal.com/contact', 'https://locatorglobal.com/about/newsroom/blog', 'https://locatorglobal.com/gps-tracking-regulatory-compliance'])
+      assert.ok(urls.includes(url), url);
+    assert.ok(!urls.some(url => /^https:\/\/locatorglobal\.com\/(?:sa|qa|kw|om|global)(?:\/|$)/.test(url)));
+    assert.ok(!urls.includes('https://locatorglobal.com/shahin'));
+  } finally { testProcess.env.SITE_ENV = 'development'; }
 });

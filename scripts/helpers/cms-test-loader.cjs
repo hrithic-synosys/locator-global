@@ -6,12 +6,16 @@ const ts = require("typescript"),
   React = require("react");
 const fixture = require("../fixtures/cms-blog.cjs");
 const base = "https://cms.example.test/api/v1";
+const COUNTRIES = path.resolve("src/config/countries.ts");
 function loader({
   fetchImpl = async () => Response.json(fixture.list([])),
   env = {},
   previewPath,
   cacheImpl = (fn) => fn,
   revalidateTag = () => {},
+  // These suites test every market's CMS behaviour, so all markets are switched
+  // on. The Global-only launch switch is tested in multi-country.test.mjs.
+  allMarkets = true,
 } = {}) {
   const modules = new Map(),
     requests = [];
@@ -105,6 +109,8 @@ function loader({
       },
       { filename: file }
     );
+    if (allMarkets && file === COUNTRIES)
+      for (const country of Object.values(exports.countries)) country.enabled = true;
     return exports;
   }
   return {
