@@ -18,8 +18,6 @@ function load(filename) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   vm.runInNewContext(code, { exports, URL, process: testProcess, require: id => {
-    if (id === '@/lib/cms-blog/client') return { getBlogSlugs: async () => [] };
-    if (id === '@/lib/cms-newsroom/client') return { getNewsroomSlugs: async () => [], getCategories: async () => ({ items: [], collections: { all: 0, videos: 0 } }) };
     if (id.startsWith('.') || id.startsWith('@/')) {
       const target = id.startsWith('@/') ? path.resolve('src', id.slice(2)) : path.resolve(path.dirname(file), id);
       return load(`${target}.ts`);
@@ -314,7 +312,7 @@ test('Global-only launch: only Global is public and indexed; country URLs redire
     assert.equal(load('src/lib/country/metadata.ts').marketMetadata({ title: 'x' }, 'global', '/contact').robots.index, true);
     assert.equal(load('src/app/robots.ts').default().sitemap, 'https://locatorglobal.com/sitemap.xml');
     const urls = (await load('src/app/sitemap.ts').default()).map(entry => entry.url);
-    for (const url of ['https://locatorglobal.com/', 'https://locatorglobal.com/contact', 'https://locatorglobal.com/about/newsroom/blog', 'https://locatorglobal.com/gps-tracking-regulatory-compliance'])
+    for (const url of ['https://locatorglobal.com/', 'https://locatorglobal.com/contact', 'https://locatorglobal.com/about/newsroom/blog', 'https://locatorglobal.com/about/newsroom/blog/fleet-tracking-software-real-time-vehicle-management', 'https://locatorglobal.com/about/newsroom/events', 'https://locatorglobal.com/about/newsroom/events/locator-at-gitex-global-2026', 'https://locatorglobal.com/gps-tracking-regulatory-compliance'])
       assert.ok(urls.includes(url), url);
     assert.ok(!urls.some(url => /^https:\/\/locatorglobal\.com\/(?:sa|qa|kw|om|global)(?:\/|$)/.test(url)));
     assert.ok(!urls.includes('https://locatorglobal.com/shahin'));

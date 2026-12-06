@@ -127,28 +127,16 @@ test("all configured images exist and implementation guidance/placeholders are n
     assert.ok(!text.includes(unwanted));
 });
 
-test("Global blog editorial copy remains visible for empty and unavailable CMS feeds without changing default callers", async () => {
+test("Global blog editorial copy shows with the static blog posts without changing default callers", () => {
   const copy = getVideoTelematicsContent("global");
-  for (const fetchImpl of [
-    async () =>
-      Response.json({
-        success: true,
-        items: [],
-        pagination: { page: 1, limit: 3, total: 0, pages: 0 },
-      }),
-    async () => new Response("{}", { status: 503 }),
-  ]) {
-    const View = loader({ fetchImpl }).load(
-      "src/components/software/SoftwareBlog.tsx"
-    ).default;
-    const html = renderToStaticMarkup(
-      await View({ market: "global", content: copy.blogs })
-    );
-    assert.ok(html.includes("Insights from the Road"));
-    assert.ok(html.includes(copy.blogs.paragraphs[0]));
-    assert.ok(html.includes('href="/about/newsroom/blog"'));
-    assert.ok(html.includes('role="status"'));
-    const old = renderToStaticMarkup(await View({ market: "qa" }));
-    assert.ok(!old.includes("Insights from the Road"));
-  }
+  const View = loader().load("src/components/software/SoftwareBlog.tsx").default;
+  const html = renderToStaticMarkup(View({ market: "global", content: copy.blogs }));
+  assert.ok(html.includes("Insights from the Road"));
+  assert.ok(html.includes(copy.blogs.paragraphs[0]));
+  assert.ok(html.includes('href="/about/newsroom/blog"'));
+  assert.equal((html.match(/class="bc"/g) || []).length, 3);
+  assert.ok(html.includes('href="/about/newsroom/blog/'));
+  const old = renderToStaticMarkup(View({ market: "qa" }));
+  assert.ok(!old.includes("Insights from the Road"));
+  assert.ok(old.includes('href="/qa/about/newsroom/blog"'));
 });

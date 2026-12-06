@@ -1,19 +1,22 @@
 import type { CountryCode } from '@/config/countries'
-/* eslint-disable @next/next/no-img-element -- Validated CMS media is served directly as in the CMS preview. */
+/* eslint-disable @next/next/no-img-element -- Static blog images from /public, shown as before. */
 import Link from 'next/link'
-import { blogBase, blogHref } from '@/lib/cms-blog/urls'
-import { teaserBlogs, teaserCard } from '@/lib/cms-blog/teasers'
+import { BLOG_POSTS, blogHref } from '@/components/about/newsroom/blog/blog-index'
+import { countryPath } from '@/lib/country/paths'
 
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-/** CMS-backed blog teasers, selected by the scoped backend. */
-export default async function RegulatoryBlogFeed({ market, tag, limit = 2 }: { market: CountryCode; tag?: string | string[]; limit?: number }) {
-  void tag // Legacy display labels are not CMS tag slugs.
-  const result = await teaserBlogs(market, limit)
-  const posts = result.items.map(teaserCard)
-  if (result.unavailable) return <p role="status">Blog articles are temporarily unavailable. <Link href={blogBase(market)}>Try the blog</Link>.</p>
-
-  if (!posts.length) return <p role="status">No published blog articles yet.</p>
+/**
+ * Blog teasers from the static blog index (as on locator.ae). `tag` picks the
+ * posts on this page's topic; without a match it shows the latest posts.
+ */
+export default function RegulatoryBlogFeed({ market, tag, limit = 2 }: { market: CountryCode; tag?: string | string[]; limit?: number }) {
+  const tags = tag ? (Array.isArray(tag) ? tag : [tag]) : []
+  const matched = tags.length ? BLOG_POSTS.filter(p => tags.includes(p.tag)) : []
+  const posts = (matched.length ? matched : BLOG_POSTS)
+    .slice()
+    .sort((a, b) => (a.date < b.date ? 1 : -1))
+    .slice(0, limit)
 
   return (
     <>
@@ -68,7 +71,7 @@ export default async function RegulatoryBlogFeed({ market, tag, limit = 2 }: { m
             {posts.map((p, i) => {
               const d = new Date(p.date)
               return (
-                <Link key={p.slug} href={blogHref(market, p.slug)} className="rbf-card" data-reveal data-reveal-delay={String(i * 90)} style={{ textDecoration: 'none' }}>
+                <Link key={p.slug} href={countryPath(blogHref(p.slug), market)} className="rbf-card" data-reveal data-reveal-delay={String(i * 90)} style={{ textDecoration: 'none' }}>
                   <div className="rbf-media">
                     <span className="rbf-date">
                       <span className="rbf-date-day">{String(d.getUTCDate()).padStart(2, '0')}</span>

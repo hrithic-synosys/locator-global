@@ -1,5 +1,7 @@
-// Existing non-blog newsroom content. Blog records are supplied by the scoped CMS API.
+// Single source of truth for the newsroom. Every card the board renders comes
+// from here so the tab filter, the featured slot, and the rail all stay in sync.
 
+import { BLOG_POSTS as MIGRATED_POSTS, blogHref } from './blog/blog-index'
 
 export type NewsCategory =
   | 'product'
@@ -36,13 +38,13 @@ export type NewsItem = {
   /** Video cards only — drives the YouTube-style "12K views · 2 weeks ago" line. */
   views?: string
   ago?: string
+  /** YouTube video id — plays the item in the newsroom's embedded player. */
+  youtubeId?: string
+  /** ISO publish time; when set, the "x ago" label is computed from it so it never goes stale. */
+  publishedAt?: string
   href: string
   /** Promotes the item into the big featured slot on the "All" tab. */
   featured?: boolean
-  /** CMS records (Blog, Company News): media is rendered from its own host. */
-  cms?: boolean
-  /** Shows the play badge without a duration (CMS video items). */
-  video?: boolean
 }
 
 export const TABS: { id: NewsCategory | 'all'; label: string }[] = [
@@ -84,11 +86,31 @@ export const CATEGORY_COLOR: Record<NewsCategory, string> = {
   blog: '#4d94ff',
 }
 
+/** Events listing page (the Events tab's "View all events" link). */
+export const EVENTS_BASE = '/about/newsroom/events'
+/** The one event with its own page so far; the other event cards are placeholders. */
+export const GITEX_2026_HREF = `${EVENTS_BASE}/locator-at-gitex-global-2026`
+
 export const NEWS_ITEMS: NewsItem[] = [
+  // First so it also leads the Events tab; `featured` puts it in the big slot on "All".
+  {
+    id: 'gitex-2026',
+    category: 'events',
+    tag: 'Event',
+    title: 'LOCATOR at GITEX GLOBAL 2026',
+    excerpt:
+      'LOCATOR heads to GITEX GLOBAL 2026 in Dubai (7–11 Dec) to discuss industry-specific fleet management for construction, rental, FM and trading. Stand H15-5.',
+    image: '/newsroom/gitex-global.png',
+    fit: 'contain',
+    imageAspect: '1536 / 1024',
+    date: 'Nov 26, 2026',
+    href: GITEX_2026_HREF,
+    featured: true,
+  },
   {
     id: 'visionx-2035-summit',
     category: 'events',
-    tag: 'Featured Story',
+    tag: 'Event',
     // NBSP between VisionX and 2035: as one unbreakable token it no longer fits
     // after the em dash, so the line breaks there and the event name starts line 2.
     title: 'Our Journey to the Future Begins — VisionX 2035 Summit',
@@ -99,7 +121,6 @@ export const NEWS_ITEMS: NewsItem[] = [
     imageAspect: '2048 / 1288',
     date: 'May 30, 2026',
     href: '#',
-    featured: true,
   },
   {
     id: 'indoor-asset-tracking',
@@ -112,19 +133,6 @@ export const NEWS_ITEMS: NewsItem[] = [
     fit: 'contain',
     imageAspect: '1536 / 1024',
     date: 'May 30, 2026',
-    href: '#',
-  },
-  {
-    id: 'gitex-2026',
-    category: 'events',
-    tag: 'Event',
-    title: 'Locator at GITEX Global 2026',
-    excerpt:
-      'Meet the team at Hall 3, D120 for live demos of AI Fleet Intelligence and the new driver-coaching suite.',
-    image: '/newsroom/gitex-global.png',
-    fit: 'contain',
-    imageAspect: '1536 / 1024',
-    date: 'May 28, 2026',
     href: '#',
   },
   {
@@ -325,84 +333,75 @@ export const NEWS_ITEMS: NewsItem[] = [
     date: 'February 26, 2026',
     href: '#',
   },
+  // Videos — the four uploads on the LOCATOR Media YouTube channel
+  // (youtube.com/@locatormedia820), newest first. Titles, descriptions,
+  // durations and publish dates are copied from YouTube; `views` is a snapshot
+  // taken on 17 Nov 2026 — refresh it here when the counts move.
   {
-    id: 'video-construction',
+    id: 'yt-Zu1V_jFl9Xc',
     category: 'videos',
-    tag: 'Customer Review',
-    title: 'Construction Company Review — Al Laith Group',
-    excerpt: 'Heavy equipment visibility across 14 active sites, in their own words.',
-    image: '/services/construction-site-fleet.webp',
-    date: 'May 20, 2026',
-    duration: '02:16',
-    views: '14K views',
-    ago: '2 months ago',
-    href: '#',
+    tag: 'Video',
+    title: 'Behind Every Smile, Someone Is Making It Happen.',
+    excerpt: 'Behind every journey, someone is making sure everything stays on track.  \nWatch till the end to discover what’s really behind it. 👀  \nLocator — Live GPS Tracking & Fleet Management for Businesses.  \n#LocatorUAE #FleetManagement #GPSTracking #fleettracking  #SmartMobility #DubaiBusiness #uaebusinesss',
+    image: 'https://i.ytimg.com/vi/Zu1V_jFl9Xc/hqdefault.jpg',
+    date: 'October 08, 2026',
+    duration: '1:29',
+    views: '9 views',
+    publishedAt: '2026-10-08T13:18:19Z',
+    youtubeId: 'Zu1V_jFl9Xc',
+    href: 'https://www.youtube.com/watch?v=Zu1V_jFl9Xc',
   },
   {
-    id: 'video-school',
+    id: 'yt-ADak-earjZU',
     category: 'videos',
-    tag: 'Customer Review',
-    title: 'School Transport Success Story',
-    excerpt: 'How a district cut late arrivals by 62% in one term.',
-    image: '/services/industries-we-serve/school-districtse.webp',
-    date: 'May 06, 2026',
-    duration: '01:45',
-    views: '8.2K views',
-    ago: '3 months ago',
-    href: '#',
+    tag: 'Video',
+    title: 'My LOCATOR Plus App - V 2.0 Release',
+    excerpt: 'Introducing our all new LOCATOR App to have a better control on your field Staffs & Vehicles on the road to manage them effectively better than before. Update LOCATOR app for FREE from App store or Google Play-store now.\n\nRemember to share LOCATOR to your friends and business partners, and help them to manage their business better than before.\n\nWe are doing everything possible to help in this uncertain time. \n\nWe will get though this uncertain time,  Together.\n\nVisit "www.locator.ae" for more details.',
+    image: 'https://i.ytimg.com/vi/ADak-earjZU/hqdefault.jpg',
+    date: 'May 27, 2022',
+    duration: '1:37',
+    views: '71K views',
+    publishedAt: '2022-05-27T13:57:44Z',
+    youtubeId: 'ADak-earjZU',
+    href: 'https://www.youtube.com/watch?v=ADak-earjZU',
   },
   {
-    id: 'video-cold-chain',
+    id: 'yt-ThOGjyM23mU',
     category: 'videos',
-    tag: 'Customer Review',
-    title: 'Cold Chain Logistics Customer Story',
-    excerpt: 'Pharmaceutical distribution with zero temperature excursions.',
-    image: '/services/healthcare-fleet-monitoring.webp',
-    date: 'April 22, 2026',
-    duration: '02:10',
-    views: '21K views',
-    ago: '3 months ago',
-    href: '#',
+    tag: 'Video',
+    title: 'My LOCATOR Plus App - V2.0 Release',
+    excerpt: 'Introducing our all new LOCATOR App to have a better control on your field Staffs & Vehicles on the road to manage them effectively better than before. Update LOCATOR app for FREE from App store or Google Play-store now.\n\nRemember to share LOCATOR to your friends and business partners, and help them to manage their business better than before.\n\nWe are doing everything possible to help in this uncertain time. \n\nWe will get though this uncertain time,  Together.\n\nVisit "www.locator.ae" for more details.',
+    image: 'https://i.ytimg.com/vi/ThOGjyM23mU/hqdefault.jpg',
+    date: 'July 10, 2020',
+    duration: '1:47',
+    views: '3.1K views',
+    publishedAt: '2020-07-10T11:32:58Z',
+    youtubeId: 'ThOGjyM23mU',
+    href: 'https://www.youtube.com/watch?v=ThOGjyM23mU',
   },
   {
-    id: 'video-waste',
+    id: 'yt-hwqB52vVUig',
     category: 'videos',
-    tag: 'Product Demo',
-    title: 'Waste Management Route Playback in 3 Minutes',
-    excerpt: 'A quick tour of route playback, missed-bin flags, and proof of service.',
-    image: '/services/waste-management-fleet-visibility.webp',
-    date: 'April 02, 2026',
-    duration: '03:04',
-    views: '5.7K views',
-    ago: '4 months ago',
-    href: '#',
+    tag: 'Video',
+    title: 'LOCATOR - Effective Vehicle Tracking System.',
+    excerpt: 'All your Vehicles, Assets & Field staffs on ONE Software and And change the way you manage it !!.',
+    image: 'https://i.ytimg.com/vi/hwqB52vVUig/hqdefault.jpg',
+    date: 'May 30, 2020',
+    duration: '1:55',
+    views: '74K views',
+    publishedAt: '2020-05-30T06:53:30Z',
+    youtubeId: 'hwqB52vVUig',
+    href: 'https://www.youtube.com/watch?v=hwqB52vVUig',
   },
-  {
-    id: 'video-geofence',
-    category: 'videos',
-    tag: 'Tutorial',
-    title: 'How to Set Up Geofence Alerts Drivers Will Not Ignore',
-    excerpt: 'Zone types, dwell thresholds, and escalation rules in one sitting.',
-    image: '/newsroom/live-map.webp',
-    date: 'March 26, 2026',
-    duration: '06:41',
-    views: '33K views',
-    ago: '4 months ago',
-    href: '#',
-  },
-  {
-    id: 'video-fuel',
-    category: 'videos',
-    tag: 'Product Demo',
-    title: 'Catching Fuel Theft with Sensor Data — Live Walkthrough',
-    excerpt: 'Reading drain events off the fuel curve and turning them into alerts.',
-    image: '/tracking-devices/fuel-sensor.jpg',
-    date: 'March 12, 2026',
-    duration: '04:52',
-    views: '18K views',
-    ago: '5 months ago',
-    href: '#',
-  },
+]
+
+/** True when the item has a real page to open ('#' marks a placeholder card). */
+export const hasPage = (item: NewsItem) => item.href !== '#'
+
+/** Every event, those with a page first (GITEX), then the placeholder cards. */
+export const EVENT_ITEMS: NewsItem[] = [
+  ...NEWS_ITEMS.filter((i) => i.category === 'events' && hasPage(i)),
+  ...NEWS_ITEMS.filter((i) => i.category === 'events' && !hasPage(i)),
 ]
 
 export type SocialPost = {
@@ -472,6 +471,20 @@ export const SOCIAL_POSTS: SocialPost[] = [
     href: 'https://www.linkedin.com/posts/locatormedia_gps-showing-the-wrong-location-your-device-activity-7436673272894758912-LJLr/?utm_source=social_share_send&utm_medium=android_app&rcm=ACoAACmPmNAB089clJh72tsQ6KEag52o6SLp5oc&utm_campaign=whatsapp',
   },
   {
+    id: 's17',
+    network: 'linkedin',
+    handle: 'Locator',
+    subtitle: '18,90 followers',
+    time: '2W',
+    text: 'The One Wish ✨️ \n\n#Locator #UAE #DubaiBusiness #IoT #InternetOfThings #Teltonika #FleetManagement #GPSTracking #Telematics #SmartMobility #FuelEfficiency',
+    image: '/newsroom/social/linkedin/linkedin-post-6.webp',
+    likes: 11,
+    comments: 0,
+    reposts: 2,
+    type: 'video',
+    href: 'https://www.linkedin.com/posts/locator-uae-dubaibusiness-ugcPost-7521491566184525824-8osW/?utm_source=share&utm_medium=member_desktop&rcm=ACoAAE4kPn0BPU-0JkQ_2ANbinU-U7qGoA-rv1o',
+  },
+  {
     id: 's7',
     network: 'instagram',
     handle: 'locator.ae',
@@ -484,6 +497,20 @@ export const SOCIAL_POSTS: SocialPost[] = [
     reposts: 12,
     type: 'image',
     href: 'https://www.instagram.com/p/DMR4f38xYSt/?stkn=b3I0ejNxcHRpcWU=',
+  },
+  {
+    id: 's18',
+    network: 'linkedin',
+    handle: 'Locator',
+    subtitle: '18,90 followers',
+    time: '3h',
+    text: '🚛 Take complete control of your fleet operations with Locator. 📍\n\n#FleetManagementUAE #FleetManagementDubai #GPSTrackingUAE #VehicleTrackingUAE #FleetSolutionsUAE #FleetManagementGCC #GPSDubai #LogisticsUAE #TransportManagement #Locator',
+    image: '/newsroom/social/linkedin/linkedin-post-11.webp',
+    likes: 4,
+    comments: 0,
+    reposts: 1,
+    type: 'image',
+    href: 'https://lnkd.in/p/dgCfFq8i',
   },
   {
     id: 's15',
@@ -514,6 +541,34 @@ export const SOCIAL_POSTS: SocialPost[] = [
     href: '#',
   },
   {
+    id: 's19',
+    network: 'linkedin',
+    handle: 'Locator',
+    subtitle: '18,90 followers',
+    time: '2W',
+    text: 'Wishing everyone a proud and memorable UAE Flag Day ✨',
+    image: '/newsroom/social/linkedin/linkedin-post-10.webp',
+    likes: 2,
+    comments: 0,
+    reposts: 0,
+    type: 'image',
+    href: 'https://lnkd.in/p/d7pRdWC7',
+  },
+  {
+    id: 's21',
+    network: 'linkedin',
+    handle: 'Locator',
+    subtitle: '18,90 followers',
+    time: '2W',
+    text: 'Some partnerships are built over time  through real work, trust, and showing up when it matters. For Synosys and Locator UAE, our relationship with Teltonika has grown over 12+ years into something we genuinely value. Being recognized as a Strategic Alliance Partner in the UAE at Teltonika Telematics Summit Vilnius 2026 is a meaningful moment for us. More than the recognition itself, it reflects the trust, collaboration, and shared commitment that have shaped this journey. A special congratulations 👏 to SHAMS O\'BIL on this achievement, and our sincere thanks to Edvinas Navickas, Mohamed Dagher, and Adil Umar for their continued support and for being part of this journey with us. We’re grateful for everything we’ve built together so far  and proud to see Synosys, Locator UAE, and Teltonika continue to grow together. What began 12+ years ago has grown into something that means even more to us today, built on trust that has only strengthened with time. And as far as we’ve come together, it still feels like there’s so much more ahead.',
+    image: '/newsroom/social/linkedin/linkedin-post-8.webp',
+    likes: 115,
+    comments: 6,
+    reposts: 4,
+    type: 'image',
+    href: 'https://lnkd.in/p/d5-FhRje',
+  },
+  {
     id: 's11',
     network: 'instagram',
     handle: 'locator.ae',
@@ -527,7 +582,20 @@ export const SOCIAL_POSTS: SocialPost[] = [
     type: 'image',
     href: 'https://www.instagram.com/p/DMW_DsARvtw/?stkn=MjQ3YTJhc2dmZ3Yw',
   },
-
+  {
+    id: 's20',
+    network: 'linkedin',
+    handle: 'Locator',
+    subtitle: '18,90 followers',
+    time: '1W',
+    text: '🚗 Reduce unnecessary idling and improve fleet efficiency with LOCATOR.\n\n#Locator #FleetManagement #IdleAlerts #FuelEfficiency #gps #dubai🇦🇪',
+    image: '/newsroom/social/linkedin/linkedin-post-9.webp',
+    likes: 4,
+    comments: 0,
+    reposts: 0,
+    type: 'image',
+    href: 'https://lnkd.in/p/dnwrtMHp',
+  },
   {
     id: 's2',
     network: 'linkedin',
@@ -555,6 +623,20 @@ export const SOCIAL_POSTS: SocialPost[] = [
     reposts: 18,
     type: 'image',
     href: 'https://www.instagram.com/p/DMZdmnMOLEc/?stkn=MWFna2JwYm1rdndvaQ%3D%3D',
+  },
+  {
+    id: 's22',
+    network: 'linkedin',
+    handle: 'Locator',
+    subtitle: '18,90 followers',
+    time: '2W',
+    text: 'Every detail documented, from scratches to dents. Keep every vehicle inspection organized with Locator’s Inspection Module.',
+    image: '/newsroom/social/linkedin/linkedin-post-7.webp',
+    likes: 4,
+    comments: 0,
+    reposts: 1,
+    type: 'image',
+    href: 'https://lnkd.in/p/dBWmuKcG',
   },
   {
     id: 's5',
@@ -855,3 +937,18 @@ export const UPCOMING_EVENTS: UpcomingEvent[] = [
     href: '#',
   },
 ]
+
+// The Blog tab is fed by the articles migrated from the old locator.ae blog.
+// Mapped here rather than duplicated so the card copy, image and date always
+// match what the article page itself renders.
+export const BLOG_POSTS: NewsItem[] = MIGRATED_POSTS.map((p) => ({
+  id: p.slug,
+  category: 'blog',
+  tag: p.tag,
+  title: p.title,
+  excerpt: p.excerpt,
+  image: p.hero.src,
+  alt: p.hero.alt,
+  date: p.dateLabel,
+  href: blogHref(p.slug),
+}))

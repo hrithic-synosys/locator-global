@@ -1,40 +1,12 @@
-/* eslint-disable @next/next/no-img-element -- Direct validated CMS media preserves the editor preview. */
-import Link from "next/link";
-import { collectionBase, collectionHref, collectionPageHref, dateLabel, newsroomHref, type BlogFilters } from "@/lib/cms-blog/urls";
-import type { CmsCard, MediaCard, Pagination } from "@/lib/cms-blog/types";
-import type { CmsCollection } from "@/lib/cms-blog/collections";
-import type { CountryCode } from "@/config/countries";
-import ContentState from "../ContentState";
+import Image from 'next/image'
+import Link from 'next/link'
+import { BLOG_POSTS, blogHref } from './blog-index'
 
-// Collection-specific wording; layout and behaviour are shared.
-const COPY = {
-  blogs: { h1: "Locator Blog", noun: "articles", nav: "Blog pagination", empty: "No articles yet", emptyLead: undefined, all: "View all articles", lead: "Read Full Article →" },
-  "company-news": { h1: "LOCATOR Company News", noun: "company news", nav: "Company news pagination", empty: "No company news yet", emptyLead: "Company announcements will appear here once they are published. Explore the rest of our newsroom in the meantime.", all: "View all company news", lead: "Read Full Story →" },
-  "product-updates": { h1: "LOCATOR Product Updates", noun: "product updates", nav: "Product updates pagination", empty: "No product updates yet", emptyLead: "New features and releases will appear here once they are published. Explore the rest of our newsroom in the meantime.", all: "View all product updates", lead: "Read Full Update →" },
-} as const;
-type ListingCard = CmsCard | MediaCard;
-const isVideo = (post: ListingCard) => post.format === "video";
-const EASE = "cubic-bezier(.22,.61,.36,1)";
-export default function BlogListing({
-  posts,
-  pagination,
-  market,
-  filters = { page: 1, q: "", tag: "" },
-  collection = "blogs",
-}: {
-  market: CountryCode;
-  filters?: BlogFilters;
-  posts: ListingCard[];
-  pagination: Pagination;
-  collection?: CmsCollection;
-}) {
-  const [lead, ...rest] = posts;
-  const copy = COPY[collection];
-  const itemHref = (slug: string) => collectionHref(market, collection, slug);
-  const pageHref = (page: number) => collectionPageHref(market, collection, filters, page);
-  const filtered = Boolean(filters.q || filters.tag || filters.featured !== undefined);
-  // Videos have no reading time; label them instead.
-  const meta = (post: ListingCard) => (isVideo(post) ? "Video" : `${post.readingMinutes} min read`);
+const EASE = 'cubic-bezier(.22,.61,.36,1)'
+
+export default function BlogListing() {
+  const [lead, ...rest] = BLOG_POSTS
+
   return (
     <section className="bl">
       <style href="nr-bloglisting" precedence="medium">{`
@@ -96,108 +68,48 @@ export default function BlogListing({
           display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
         }
       `}</style>
+
       <div className="bl-wrap">
-        <h1 className="bl-h1">{copy.h1}</h1>
-        {lead ? (
-          <Link
-            href={itemHref(lead.slug)}
-            className="bl-lead"
-            style={!lead.banner ? { gridTemplateColumns: "1fr" } : undefined}
-          >
-            <div>
-              <span className="bl-chip">{lead.category.name}</span>
-              <h2 className="bl-lead-title">{lead.title}</h2>
-              <p className="bl-lead-excerpt">{lead.excerpt}</p>
-              <p className="bl-meta" style={{ marginBottom: 14 }}>
-                <time dateTime={lead.publishedAt}>
-                  {dateLabel(lead.publishedAt)}
-                </time>
-                <i />
-                <span>{meta(lead)}</span>
-              </p>
-              <span className="bl-more">{isVideo(lead) ? "Watch Video →" : copy.lead}</span>
-            </div>
-            {lead.banner && (
-              <div className="bl-lead-media">
-                <img
-                  src={lead.banner.src}
-                  alt={lead.banner.alt}
-                  width={lead.banner.width}
-                  height={lead.banner.height}
-                  fetchPriority="high"
-                  style={{ width: "100%", height: "100%" }}
-                />
-              </div>
-            )}
-          </Link>
-        ) : (
-          <ContentState state="empty"
-            title={filtered ? `No matching ${copy.noun}` : pagination.total ? `No ${copy.noun} on this page` : copy.empty}
-            description={filtered ? `Try another search or explore all published ${copy.noun}.` : pagination.total ? `Explore the latest published ${copy.noun} from the first page.` : copy.emptyLead}
-            href={filtered || filters.page > 1 ? collectionBase(market, collection) : newsroomHref(market)}
-            linkLabel={filtered || filters.page > 1 ? copy.all : "Explore the newsroom"} />
-        )}
+        <h1 className="bl-h1">Locator Blog</h1>
+
+        <Link href={blogHref(lead.slug)} className="bl-lead">
+          <div>
+            <span className="bl-chip">{lead.tag}</span>
+            <h2 className="bl-lead-title">{lead.title}</h2>
+            <p className="bl-lead-excerpt">{lead.excerpt}</p>
+            <p className="bl-meta" style={{ marginBottom: 14 }}>
+              <time dateTime={lead.date}>{lead.dateLabel}</time>
+              <i />
+              <span>{lead.readingMinutes} min read</span>
+            </p>
+            <span className="bl-more">Read Full Article →</span>
+          </div>
+          <div className="bl-lead-media">
+            <Image src={lead.hero.src} alt={lead.hero.alt} fill sizes="(max-width: 860px) 100vw, 520px" priority />
+          </div>
+        </Link>
+
         <div className="bl-grid">
           {rest.map((p) => (
-            <Link key={p.slug} href={itemHref(p.slug)} className="bl-card">
-              {p.banner && (
-                <div className="bl-card-media">
-                  <img
-                    src={p.banner.src}
-                    alt={p.banner.alt}
-                    width={p.banner.width}
-                    height={p.banner.height}
-                    loading="lazy"
-                    style={{ width: "100%", height: "100%" }}
-                  />
-                  <span className="bl-chip">{p.category.name}</span>
-                </div>
-              )}
+            <Link key={p.slug} href={blogHref(p.slug)} className="bl-card">
+              <div className="bl-card-media">
+                <Image src={p.hero.src} alt={p.hero.alt} fill sizes="(max-width: 620px) 100vw, 360px" />
+                <span className="bl-chip">{p.tag}</span>
+              </div>
               <div className="bl-card-body">
-                {!p.banner && (
-                  <span className="bl-chip">{p.category.name}</span>
-                )}
                 <p className="bl-meta">
-                  <time dateTime={p.publishedAt}>
-                    {dateLabel(p.publishedAt)}
-                  </time>
+                  <time dateTime={p.date}>{p.dateLabel}</time>
                   <i />
-                  <span>{meta(p)}</span>
+                  <span>{p.readingMinutes} min read</span>
                 </p>
                 <h2 className="bl-card-title">{p.title}</h2>
                 <p className="bl-card-excerpt">{p.excerpt}</p>
-                <span className="bl-more">{isVideo(p) ? "Watch Video →" : "Read More →"}</span>
+                <span className="bl-more">Read More →</span>
               </div>
             </Link>
           ))}
         </div>
-        {posts.length > 0 && pagination.pages > 1 && (
-          <nav
-            aria-label={copy.nav}
-            style={{ display: "flex", gap: 20, paddingBottom: 40 }}
-          >
-            {pagination.page > 1 && (
-              <Link
-                rel="prev"
-                href={pageHref(pagination.page - 1)}
-              >
-                Previous
-              </Link>
-            )}
-            <span>
-              Page {pagination.page} of {pagination.pages}
-            </span>
-            {pagination.page < pagination.pages && (
-              <Link
-                rel="next"
-                href={pageHref(pagination.page + 1)}
-              >
-                Next
-              </Link>
-            )}
-          </nav>
-        )}
       </div>
     </section>
-  );
+  )
 }

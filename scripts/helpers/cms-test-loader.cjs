@@ -1,27 +1,27 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- CommonJS Node test harness. */
+// Loads TypeScript/TSX source modules in a sandbox for the Node content tests.
 const fs = require("node:fs"),
   path = require("node:path"),
   vm = require("node:vm");
 const ts = require("typescript"),
   React = require("react");
-const fixture = require("../fixtures/cms-blog.cjs");
-const base = "https://cms.example.test/api/v1";
 const COUNTRIES = path.resolve("src/config/countries.ts");
 function loader({
-  fetchImpl = async () => Response.json(fixture.list([])),
+  fetchImpl = async () => {
+    throw Error("No network in tests");
+  },
   env = {},
   previewPath,
   cacheImpl = (fn) => fn,
   revalidateTag = () => {},
-  // These suites test every market's CMS behaviour, so all markets are switched
-  // on. The Global-only launch switch is tested in multi-country.test.mjs.
+  // Content tests cover every market, so all markets are switched on. The
+  // Global-only launch switch is tested in multi-country.test.mjs.
   allMarkets = true,
 } = {}) {
   const modules = new Map(),
     requests = [];
   const processStub = {
     env: {
-      CMS_API_BASE_URL: base,
       NEXT_PUBLIC_SITE_URL: "https://locatorglobal.com",
       ...env,
     },
@@ -120,4 +120,4 @@ function loader({
   };
 }
 
-module.exports = { loader, base };
+module.exports = { loader };

@@ -1,8 +1,8 @@
 import type { CountryCode } from "@/config/countries";
-/* eslint-disable @next/next/no-img-element -- Validated CMS media is served directly as in the CMS preview. */
+/* eslint-disable @next/next/no-img-element -- Static blog images from /public, shown as before. */
 import Link from "next/link";
-import { blogBase, blogHref } from "@/lib/cms-blog/urls";
-import { teaserBlogs, teaserCard } from "@/lib/cms-blog/teasers";
+import { BLOG_POSTS, BLOG_BASE, blogHref } from "@/components/about/newsroom/blog/blog-index";
+import { countryPath } from "@/lib/country/paths";
 import type { BlogFeedContent } from "@/content/page-schema";
 
 // Category chip and author-avatar colours are all the site's own blues rather
@@ -15,8 +15,11 @@ const ACCENTS = [
   { color: "#2f6fed", bg: "rgba(47,111,237,.1)" },
 ];
 
-/** CMS-backed blog teasers, selected by the scoped backend. */
-export default async function SoftwareBlog({
+/**
+ * Blog teasers from the static blog index (as on locator.ae). `tag` picks the
+ * posts on this page's topic; without a match it shows the latest posts.
+ */
+export default function SoftwareBlog({
   market,
   tag,
   limit = 3,
@@ -27,19 +30,12 @@ export default async function SoftwareBlog({
   limit?: number;
   content?: BlogFeedContent;
 }) {
-  void tag; // Legacy display labels are not CMS tag slugs.
-  const result = await teaserBlogs(market, limit);
-  const posts = result.items.map(teaserCard);
-  if (result.unavailable && !content)
-    return (
-      <p role="status">
-        Blog articles are temporarily unavailable.{" "}
-        <Link href={blogBase(market)}>Try the blog</Link>.
-      </p>
-    );
-
-  if (!posts.length && !content)
-    return <p role="status">No published blog articles yet.</p>;
+  const tags = tag ? (Array.isArray(tag) ? tag : [tag]) : [];
+  const matched = tags.length ? BLOG_POSTS.filter((p) => tags.includes(p.tag)) : [];
+  const posts = (matched.length ? matched : BLOG_POSTS)
+    .slice()
+    .sort((a, b) => (a.date < b.date ? 1 : -1))
+    .slice(0, limit);
 
   return (
     <>
@@ -139,7 +135,7 @@ export default async function SoftwareBlog({
             ))}
 
             <Link
-              href={blogBase(market)}
+              href={countryPath(BLOG_BASE, market)}
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -160,21 +156,13 @@ export default async function SoftwareBlog({
           </div>
 
           {/* 3-col grid */}
-          {result.unavailable ? (
-            <p role="status">
-              Blog articles are temporarily unavailable.{" "}
-              <Link href={blogBase(market)}>Try the blog</Link>.
-            </p>
-          ) : !posts.length ? (
-            <p role="status">No published blog articles yet.</p>
-          ) : null}
           <div className="bc-grid">
             {posts.map((post, i) => {
               const accent = ACCENTS[i % ACCENTS.length];
               return (
                 <Link
                   key={post.slug}
-                  href={blogHref(market, post.slug)}
+                  href={countryPath(blogHref(post.slug), market)}
                   className="bc"
                   data-reveal
                   data-reveal-delay={`${i * 110}`}

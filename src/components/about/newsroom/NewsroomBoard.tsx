@@ -1,21 +1,35 @@
 'use client'
-/* eslint-disable @next/next/no-img-element -- Validated CMS images keep their original host. */
 
-import CountryAnchor from '@/components/country/CountryAnchor'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
-import Link from '@/components/country/CountryLink'
+import Link from 'next/link'
 import NewsroomRail from './NewsroomRail'
+// import SocialCard from './SocialCard'
+import NewsroomWatch from './NewsroomWatch'
+import { WATCH_EVENT, openNewsroomVideo, parseVideoHash, videoHash, type WatchRequest } from './video-link'
 import {
+  BLOG_POSTS,
   CATEGORY_COLOR,
   CATEGORY_LABEL,
+  EVENT_ITEMS,
+  EVENTS_BASE,
+  hasPage,
+  MEDIA_MENTIONS,
+  NEWS_ITEMS,
+  RELEASE_TIMELINE,
   SOCIAL_POSTS,
+  TABS,
+  UPCOMING_EVENTS,
+  type NewsCategory,
   type NewsItem,
   type SocialPost,
 } from './newsroom-data'
+import { BLOG_BASE } from './blog/blog-index'
 import SocialPreviewCard from './SocialPreviewCard'
 
 const EASE = 'cubic-bezier(.22,.61,.36,1)'
+
+type Tab = NewsCategory | 'all'
 
 // Social networks share the standard card shell; only the chip colour/label
 // and the byline change, so posts sit in the same 3-up grid as every other tab.
@@ -34,7 +48,7 @@ function SocialGridCard({ post }: { post: SocialPost }) {
   const [head, ...rest] = post.text.split('\n').map((l) => l.trim()).filter(Boolean)
   const excerpt = rest.join(' ')
   return (
-    <CountryAnchor href={post.href} target="_blank" rel="noopener noreferrer" className="nrb-card nrb-card--social">
+    <a href={post.href} target="_blank" rel="noopener noreferrer" className="nrb-card nrb-card--social">
       <div className="nrb-card-media">
         <Image src={post.image} alt="" fill sizes="(max-width: 700px) 100vw, 340px" />
         <span className="nrb-chip" style={{ background: net.color }}>{net.label}</span>
@@ -45,34 +59,65 @@ function SocialGridCard({ post }: { post: SocialPost }) {
         {excerpt && <p className="nrb-card-excerpt">{excerpt}</p>}
         <span className="nrb-card-more">View on {net.label} →</span>
       </div>
-    </CountryAnchor>
+    </a>
+  )
+}
+
+/**
+ * Splits a featured title on its em dash and tints the trailing half — the event
+ * name — in the site blue, so the headline reads as "lead-in, then the thing".
+ * Titles without an em dash are returned untouched, so this stays a no-op for
+ * every other item that might be promoted into the featured slot.
+ */
+function renderHeroTitle(title: string) {
+  const i = title.indexOf('—')
+  if (i === -1) return title
+  return (
+    <>
+      {title.slice(0, i + 1)}
+      <span className="nrb-hero-title-accent">{title.slice(i + 1)}</span>
+    </>
   )
 }
 
 function Card({ item, size = 'md' }: { item: NewsItem; size?: 'md' | 'lg' }) {
   const color = CATEGORY_COLOR[item.category]
+  // Placeholder events have no page yet: show them as plain, non-clickable cards.
+  if (item.category === 'events' && !hasPage(item)) return <StaticCard item={item} size={size} />
   // Real routes (the migrated blog) go through Link so they prefetch and
   // navigate client-side; placeholder '#' hrefs stay plain anchors.
   const Shell = item.href.startsWith('/') ? Link : 'a'
+  // YouTube videos open in the Videos-tab player rather than leaving the site.
+  const youtubeId = item.youtubeId
+  const watch = youtubeId
+    ? {
+        href: videoHash(youtubeId),
+        onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+          e.preventDefault()
+          openNewsroomVideo(youtubeId)
+        },
+      }
+    : { href: item.href }
   return (
-    <Shell href={item.href} className={`nrb-card nrb-card--${size}`}>
+    <Shell {...watch} className={`nrb-card nrb-card--${size}`}>
       <div className="nrb-card-media" data-fit={item.fit ?? 'cover'} style={item.fit === 'contain' && item.imageAspect ? { aspectRatio: item.imageAspect } : undefined}>
-        {item.image && (item.category === "blog" || item.cms ? <img src={item.image} alt={item.alt || ""} loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover"}} /> : <Image
+        <Image
           src={item.image}
           alt={item.alt ?? ''}
           fill
           style={{ objectFit: item.fit ?? 'cover' }}
           sizes={size === 'lg' ? '(max-width: 1040px) 100vw, 700px' : '(max-width: 700px) 100vw, 340px'}
-        />)}
+        />
         <span className="nrb-chip" style={{ background: color }}>
           {item.tag || CATEGORY_LABEL[item.category]}
         </span>
-        {(item.duration || item.video) && (
+        {item.duration && (
           <>
             <span className="nrb-card-play">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5Z" /></svg>
             </span>
-            {item.duration && <span className="nrb-card-dur">{item.duration}</span>}
+            <span className="nrb-card-dur">{item.duration}</span>
           </>
         )}
       </div>
@@ -86,36 +131,76 @@ function Card({ item, size = 'md' }: { item: NewsItem; size?: 'md' | 'lg' }) {
   )
 }
 
-export { Card as NewsroomCard }
-
-/** A CMS-backed tab: one newsroom category (or the Videos collection). */
-export type BoardTab = {
-  id: string
-  label: string
-  /** Full listing of the tab, linked from its header. */
-  href: string
-  viewAll: string
-  /** Server-rendered feed, streamed in its own Suspense boundary. */
-  content: ReactNode
+/** A card with no link: same look, no hover lift and no "Read More". */
+function StaticCard({ item, size = 'md' }: { item: NewsItem; size?: 'md' | 'lg' }) {
+  return (
+    <div className={`nrb-card nrb-card--${size} nrb-card--static`}>
+      <div className="nrb-card-media" data-fit={item.fit ?? 'cover'} style={item.fit === 'contain' && item.imageAspect ? { aspectRatio: item.imageAspect } : undefined}>
+        <Image
+          src={item.image}
+          alt={item.alt ?? ''}
+          fill
+          style={{ objectFit: item.fit ?? 'cover' }}
+          sizes={size === 'lg' ? '(max-width: 1040px) 100vw, 700px' : '(max-width: 700px) 100vw, 340px'}
+        />
+        <span className="nrb-chip" style={{ background: CATEGORY_COLOR[item.category] }}>
+          {item.tag || CATEGORY_LABEL[item.category]}
+        </span>
+      </div>
+      <div className="nrb-card-body">
+        <span className="nrb-card-date">{item.date}</span>
+        <h3 className="nrb-card-title">{item.title}</h3>
+        <p className="nrb-card-excerpt">{item.excerpt}</p>
+      </div>
+    </div>
+  )
 }
 
-/**
- * Newsroom board. "All" shows the CMS All collection, then one tab per
- * newsroom category of this market (in the CMS order, only categories with
- * published articles), Videos when there are videos, and the social feed.
- * Every CMS panel is rendered on the server; an outage in one never blocks
- * the others or the page.
- */
-export default function NewsroomBoard({
-  allPanel,
-  tabs = [],
-}: {
-  allPanel?: ReactNode
-  tabs?: BoardTab[]
-}) {
-  const [tab, setTab] = useState<string>('all')
-  const active = tabs.find((t) => t.id === tab)
-  const tabList = [{ id: 'all', label: 'All' }, ...tabs, { id: 'social', label: 'Social Feed' }]
+export default function NewsroomBoard() {
+  const [tab, setTab] = useState<Tab>('all')
+  // Set when another section (or a #video-… link) asks to open a video. A new
+  // object each time, so NewsroomWatch reacts even to the same video twice.
+  const [watchRequest, setWatchRequest] = useState<WatchRequest | null>(null)
+
+  useEffect(() => {
+    const open = (request: WatchRequest, scroll: boolean) => {
+      setTab('videos')
+      setWatchRequest({ ...request })
+      if (scroll) {
+        requestAnimationFrame(() => document.getElementById('newsroom-feed')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+      }
+    }
+    // Shared links land with the video selected but not playing — browsers
+    // block autoplay with sound without a click.
+    const fromHash = (scroll: boolean) => {
+      const parsed = parseVideoHash(window.location.hash)
+      if (parsed) open({ id: parsed.id, play: false }, scroll)
+    }
+    const onWatch = (e: Event) => open((e as CustomEvent<WatchRequest>).detail ?? { play: false }, true)
+    const onHashChange = () => fromHash(true)
+
+    // Next frame: after hydration, and keeps state updates out of the effect body.
+    const raf = requestAnimationFrame(() => fromHash(false))
+    window.addEventListener(WATCH_EVENT, onWatch)
+    window.addEventListener('hashchange', onHashChange)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener(WATCH_EVENT, onWatch)
+      window.removeEventListener('hashchange', onHashChange)
+    }
+  }, [])
+
+  // Blog lives in its own array (it is editorial, not news), so the pool the
+  // filter runs over depends on which tab is active.
+  const pool = useMemo(() => {
+    if (tab === 'blog') return BLOG_POSTS
+    if (tab === 'all') return NEWS_ITEMS
+    if (tab === 'events') return EVENT_ITEMS
+    return NEWS_ITEMS.filter((i) => i.category === tab)
+  }, [tab])
+
+  const featured = NEWS_ITEMS.find((i) => i.featured) ?? NEWS_ITEMS[0]
+  const highlights = NEWS_ITEMS.filter((i) => !i.featured).slice(0, 3)
 
   return (
     <section id="newsroom-feed" className="nrb">
@@ -172,6 +257,9 @@ export default function NewsroomBoard({
            so contained cards lift without scaling. */
         .nrb-card:hover .nrb-card-media[data-fit="contain"] img { transform: none; }
         .nrb-card--lg .nrb-card-media { aspect-ratio: 16 / 8.8; }
+        /* Placeholder cards aren't links, so they don't react to hover. */
+        .nrb-card--static:hover { transform: none; border-color: #e7ecf6; box-shadow: none; }
+        .nrb-card--static:hover .nrb-card-media img { transform: none; }
 
         .nrb-chip {
           position: absolute; left: 12px; top: 12px; z-index: 2;
@@ -366,63 +454,195 @@ export default function NewsroomBoard({
       `}</style>
 
       <div className="nrb-inner">
+        {/* Section heading for SEO and screen readers. Visually hidden so the
+            board's existing layout (tab bar first) is unchanged. */}
+        <h2 className="sr-only">Featured News &amp; Highlights</h2>
         <div className="nrb-tabs" role="tablist" aria-label="Newsroom categories">
-          {tabList.map((t) => (
+          {TABS.map((t) => (
             <button
               key={t.id}
               role="tab"
               type="button"
               aria-selected={tab === t.id}
               className="nrb-tab"
-              onClick={() => setTab(t.id)}
+              onClick={() => {
+                setTab(t.id)
+                setWatchRequest(null)
+              }}
             >
               {t.label}
             </button>
           ))}
         </div>
 
+        {tab === 'videos' ? (
+          <div className="nrb-watch">
+            <NewsroomWatch request={watchRequest} />
+          </div>
+        ) : (
         <div className="nrb-cols">
           <div className="nrb-main">
-            <div className="nrb-swap" key={tab} role="tabpanel" aria-label={tabList.find((t) => t.id === tab)?.label}>
-              {tab === 'all' && allPanel}
+            <div className="nrb-swap" key={tab}>
+            {tab === 'all' && (
+              <>
+                {/* Link: the featured story is a real page (GITEX), so it navigates client-side. */}
+                <Link
+                  href={featured.href}
+                  className="nrb-hero-card"
+                  style={featured.fit === 'contain' && featured.imageAspect ? { aspectRatio: featured.imageAspect } : undefined}
+                >
+                  <Image
+                    src={featured.image}
+                    alt=""
+                    fill
+                    priority
+                    style={{ objectFit: featured.fit ?? 'cover' }}
+                    sizes="(max-width: 1040px) 100vw, 880px"
+                  />
+                  <div className="nrb-hero-scrim" />
+                  <div className="nrb-hero-content">
+                    <span className="nrb-hero-chip">Featured Story</span>
+                    <span className="nrb-hero-date">{featured.date}</span>
+                    <h3 className="nrb-hero-title">{renderHeroTitle(featured.title)}</h3>
+                    <p className="nrb-hero-excerpt">{featured.excerpt}</p>
+                    <span className="nrb-hero-more">Read Full Story →</span>
+                  </div>
+                </Link>
 
-              {tab === 'social' && (
-                <>
-                  <p className="nrb-feed-note">
-                    <i />
-                    Latest posts from Locator across LinkedIn, Instagram, Facebook, X, and YouTube
-                  </p>
-                  {/* Highlights: three compact cards across the top. */}
-                  <div className="nrb-grid">
-                    {SOCIAL_POSTS.slice(0, 3).map((p) => (
-                      <SocialGridCard key={p.id} post={p} />
-                    ))}
-                  </div>
-                  {/* Full LinkedIn-style feed below the highlights. */}
-                  <div className="nrb-feed">
-                    {SOCIAL_POSTS.slice(3).map((p) => (
-                      <SocialPreviewCard key={p.id} post={p} />
-                    ))}
-                  </div>
-                </>
-              )}
+                {/* <div className="nrb-grid">
+                  {highlights.map((item) => (
+                    <Card key={item.id} item={item} />
+                  ))}
+                </div>
 
-              {active && (
-                <>
-                  <div className="nrb-section-head">
-                    <h2>{active.label}</h2>
-                    <Link href={active.href} className="nrb-viewall">
-                      {active.viewAll}
-                    </Link>
+                <div className="nrb-panels">
+                  <div className="nrb-panel">
+                    <div className="nrb-panel-head">
+                      <h3>Latest Product Updates</h3>
+                      <button type="button" style={{ all: 'unset', cursor: 'pointer', fontSize: 'var(--f-12)', fontWeight: 700, color: '#1360ee' }} onClick={() => setTab('product')}>
+                        View All →
+                      </button>
+                    </div>
+                    <div className="nrb-tl">
+                      {RELEASE_TIMELINE.map((r) => (
+                        <a key={r.version} href={r.href} className="nrb-tl-row">
+                          <div className="nrb-tl-ver">
+                            <b>{r.version}</b>
+                            {r.latest && <span className="nrb-tl-latest">Latest</span>}
+                            <span>{r.date}</span>
+                          </div>
+                          <div>
+                            <p className="nrb-tl-title">{r.title}</p>
+                            <p className="nrb-tl-body">{r.body}</p>
+                          </div>
+                          <span className="nrb-tl-link">Read More →</span>
+                        </a>
+                      ))}
+                    </div>
                   </div>
-                  {active.content}
-                </>
-              )}
+
+                  <div className="nrb-panel">
+                    <div className="nrb-panel-head">
+                      <h3>Upcoming Events</h3>
+                      <button type="button" style={{ all: 'unset', cursor: 'pointer', fontSize: 'var(--f-12)', fontWeight: 700, color: '#1360ee' }} onClick={() => setTab('events')}>
+                        View All →
+                      </button>
+                    </div>
+                    <div className="nrb-ev">
+                      {UPCOMING_EVENTS.map((e) => (
+                        <div key={e.title} className="nrb-ev-row">
+                          <div className="nrb-ev-date">
+                            <b>{e.day}</b>
+                            <span>{e.month}</span>
+                          </div>
+                          <div>
+                            <p className="nrb-ev-title">{e.title}</p>
+                            <p className="nrb-ev-meta">{e.meta}</p>
+                          </div>
+                          <a href={e.href} className="nrb-ev-cta">{e.cta}</a>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div> */}
+              </>
+            )}
+
+            {tab === 'social' && (
+              <>
+                <p className="nrb-feed-note">
+                  <i />
+                  Latest posts from Locator across LinkedIn, Instagram, Facebook, X, and YouTube
+                </p>
+                {/* Highlights: three compact cards across the top. */}
+                <div className="nrb-grid">
+                  {SOCIAL_POSTS.slice(0, 3).map((p) => (
+                    <SocialGridCard key={p.id} post={p} />
+                  ))}
+                </div>
+                {/* Full LinkedIn-style feed below the highlights. */}
+                <div className="nrb-feed">
+                  {SOCIAL_POSTS.slice(3).map((p) => (
+                    // <SocialCard key={p.id} post={p} />
+                    <SocialPreviewCard key={p.id} post={p} />
+                  ))}
+                </div>
+              </>
+            )}
+
+            {tab === 'media' && (
+              <div className="nrb-media">
+                {MEDIA_MENTIONS.map((m) => (
+                  <a key={m.id} href={m.href} target="_blank" rel="noopener noreferrer" className="nrb-card">
+                    <div className="nrb-card-media">
+                      <Image src={m.image} alt="" fill sizes="(max-width: 700px) 100vw, 400px" />
+                      <span className="nrb-chip" style={{ background: '#475569' }}>{m.publication}</span>
+                    </div>
+                    <div className="nrb-card-body">
+                      <span className="nrb-card-date">{m.date}</span>
+                      <h3 className="nrb-card-title">{m.title}</h3>
+                      <span className="nrb-card-more">Read Article →</span>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            )}
+
+            {tab === 'events' && (
+              <div className="nrb-section-head">
+                <h2>Events</h2>
+                <Link href={EVENTS_BASE} className="nrb-viewall">
+                  View all events →
+                </Link>
+              </div>
+            )}
+
+            {tab === 'blog' && (
+              <div className="nrb-section-head">
+                <h2>From the Locator blog</h2>
+                <Link href={BLOG_BASE} className="nrb-viewall">
+                  View all articles →
+                </Link>
+              </div>
+            )}
+
+            {tab !== 'all' && tab !== 'social' && tab !== 'media' && (
+              pool.length === 0 ? (
+                <p className="nrb-empty">Nothing published in this category yet — check back soon.</p>
+              ) : (
+                <div className="nrb-grid">
+                  {pool.map((item) => (
+                    <Card key={item.id} item={item} />
+                  ))}
+                </div>
+              )
+            )}
             </div>
           </div>
 
           <NewsroomRail />
         </div>
+        )}
       </div>
     </section>
   )

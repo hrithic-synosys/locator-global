@@ -57,7 +57,7 @@ export default async function Home({ params }: { params: Promise<{ market: Count
       <VideoHeroSection />
       <TestimonialCarousel />
       <LogoMarquee />
-      <BlogSection market={market} />
+      <BlogSection />
       <Footer />
     </main>
   );
