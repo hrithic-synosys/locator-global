@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { MapPin } from 'lucide-react'
+import { MapPin, Phone } from 'lucide-react'
 import { globalOffices } from '@/content/pages/contact/global'
 import styles from './GlobalContactOffices.module.css'
 
@@ -39,10 +39,16 @@ export default function GlobalContactOffices() {
                   <h3>{office.city}</h3>
                   <p className={styles.region}>{office.region}</p>
                 </div>
-                <p className={styles.address}>
-                  <MapPin aria-hidden="true" size={16} />
-                  {office.address}
-                </p>
+                <div className={styles.contact}>
+                  <p className={styles.address}>
+                    <MapPin aria-hidden="true" size={16} />
+                    {office.address}
+                  </p>
+                  <a className={styles.phone} href={office.phoneHref} aria-label={`Call the ${office.city} office: ${office.phone}`}>
+                    <Phone aria-hidden="true" size={16} />
+                    {office.phone}
+                  </a>
+                </div>
               </div>
             </li>
           ))}

@@ -6,6 +6,8 @@ type Office = {
   flag: string
   image: string
   address: string
+  phone: string
+  phoneHref: string
   badge?: string
 }
 
@@ -19,6 +21,8 @@ export const globalOffices: Office[] = [
   //   flag: '/flags/uae.svg',
   //   image: '/contact/dubai-office.webp',
   //   address: 'City Tower 2, Sheikh Zayed Road, Trade Centre First, Dubai, UAE',
+  //   phone: '+971 4 354 7766',
+  //   phoneHref: 'tel:+97143547766',
   //   badge: 'Head Office',
   // },
   {
@@ -29,6 +33,8 @@ export const globalOffices: Office[] = [
     flag: '/flags/saudi-arabia.svg',
     image: '/contact/riyadh-office.webp',
     address: 'Riyadh, Saudi Arabia',
+    phone: '+966 50 238 8438',
+    phoneHref: 'tel:+966502388438',
   },
   {
     id: 'muscat',
@@ -38,6 +44,8 @@ export const globalOffices: Office[] = [
     flag: '/flags/oman.svg',
     image: '/contact/muscat-office.webp',
     address: 'Muscat, Oman',
+    phone: '+968 7791 5685',
+    phoneHref: 'tel:+96877915685',
   },
   {
     id: 'kuwait-city',
@@ -47,6 +55,8 @@ export const globalOffices: Office[] = [
     flag: '/flags/kuwait.svg',
     image: '/contact/kuwait-city-office.webp',
     address: 'Kuwait City, Kuwait',
+    phone: '+965 5134 1045',
+    phoneHref: 'tel:+96551341045',
   },
   {
     id: 'doha',
@@ -56,6 +66,8 @@ export const globalOffices: Office[] = [
     flag: '/flags/qatar.svg',
     image: '/contact/doha-office.webp',
     address: 'Doha, Qatar',
+    phone: '+974 6665 4212',
+    phoneHref: 'tel:+97466654212',
   },
   {
     id: 'calicut',
@@ -65,6 +77,8 @@ export const globalOffices: Office[] = [
     flag: '/flags/india.svg',
     image: '/contact/calicut-office.webp',
     address: 'Calicut, Kerala, India',
+    phone: '+91 73065 50767',
+    phoneHref: 'tel:+917306550767',
     badge: 'Backend Operations',
   },
   {
@@ -75,6 +89,8 @@ export const globalOffices: Office[] = [
     flag: '/flags/uae.svg',
     image: '/contact/abu-dhabi-office.webp',
     address: 'Mazyad Mall, Mohammed Bin Zayed City, Abu Dhabi, UAE',
+    phone: '+971 52 675 1880',
+    phoneHref: 'tel:+971526751880',
     badge: 'Regional Office',
   },
 ]

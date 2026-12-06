@@ -38,7 +38,7 @@ export default async function ContactPage({ params }: { params: Promise<{ market
         <GlobalContactHQ />
         <ContactForm aside={<ContactChannels variant="stack" />} />
         <GlobalContactOffices />
-        <ContactPresence />
+        {/* <ContactPresence /> */}
         <ContactSocial />
         <Footer />
       </main>
