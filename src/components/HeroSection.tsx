@@ -449,7 +449,7 @@ export default function HeroSection({ market }: { market: CountryCode }) {
         }}
       >
         <Image
-          src={isSaudi ? '/home/hero/riyadh-skyline.webp' : '/home/hero/building.png'}
+          src={isSaudi ? '/home/hero/Riyadh-Skyline.png' : '/home/hero/building.png'}
           alt={isSaudi ? 'Riyadh skyline' : 'Dubai Skyline'}
           width={isSaudi ? 2400 : 3055}
           height={isSaudi ? 1008 : 1443}
