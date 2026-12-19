@@ -70,7 +70,7 @@ export default function IndustriesGrid({ content }: { content?: IndustriesGridCo
               <div className="ig-card-media">
                 <Image
                   src={ind.image}
-                  alt={content?.items[ind.slug]?.name ?? ind.name}
+                  alt={ind.imageAlt}
                   fill
                   sizes="(max-width: 620px) 100vw, (max-width: 980px) 50vw, 33vw"
                 />

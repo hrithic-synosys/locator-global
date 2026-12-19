@@ -168,7 +168,7 @@ export default function DashcamShowcase({ content = sharedFleetTelematics.videoT
                 <div className="dc-media">
                   <Image
                     src={c.image}
-                    alt=""
+                    alt={c.alt}
                     fill
                     sizes="(max-width: 860px) 100vw, 60vw"
                     style={{ objectFit: 'contain' }}

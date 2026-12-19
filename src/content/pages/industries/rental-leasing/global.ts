@@ -23,6 +23,7 @@ export const globalRentalLeasing = {
       featuresLabel: '',
       features: ['Live GPS location and trip history', 'Vehicle and equipment usage monitoring', 'Geofence and movement alerts', 'Multi-branch fleet visibility', 'Mileage and engine-hour tracking where supported', 'Centralised asset status and reporting'],
       image: '/industries/rental-leasing/block-1.webp',
+      imageAlt: 'Rental excavator working on a residential construction site',
     },
     {
       subtitle: 'Reduce unauthorised use and rental risks',
@@ -31,6 +32,7 @@ export const globalRentalLeasing = {
       featuresLabel: '',
       features: ['Alerts for movement outside approved zones', 'Monitoring for after-hours activity', 'Better visibility into vehicle and equipment usage', 'Activity history to help investigate disputes', 'Remote immobilisation for compatible vehicles and devices, where legally permitted'],
       image: '/industries/rental-leasing/block-2.webp',
+      imageAlt: 'Person tampering with the door of a parked car',
     },
   ],
   utilisation: {

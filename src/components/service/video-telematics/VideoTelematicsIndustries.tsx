@@ -215,7 +215,7 @@ export default function VideoTelematicsIndustries({
                 <div className="vti-media">
                   <Image
                     src={ind.image!}
-                    alt=""
+                    alt={ind.imageAlt ?? ind.title}
                     fill
                     sizes="(max-width: 860px) 100vw, 60vw"
                     style={{ objectFit: "contain" }}

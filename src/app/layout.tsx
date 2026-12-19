@@ -82,7 +82,7 @@ export const metadata: Metadata = {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: siteConfig.title,
+        alt: siteConfig.ogImageAlt,
       },
     ],
   },

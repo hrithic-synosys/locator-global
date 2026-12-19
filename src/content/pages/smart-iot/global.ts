@@ -17,17 +17,17 @@ export const globalSmartIot: SmartIotContent = {
     {
       id: 'gps-asset-tracking', eyebrow: 'GPS Asset Tracking', title: 'GPS Asset Tracking',
       body: 'Keep track of valuable business assets with GPS tracking and IoT monitoring. Monitor shipping containers, refrigerated trailers, rental equipment, boats and other mobile assets. Use live location updates, movement history and geofence alerts to improve asset visibility, reduce loss and coordinate operations across the GCC.',
-      image: '/services/smart-iot/gps-asset-tracking.webp', imageW: 1672, imageH: 941,
+      image: '/services/smart-iot/gps-asset-tracking.webp', imageAlt: 'Diesel generator on a work site, monitored with GPS asset tracking', imageW: 1672, imageH: 941,
     },
     {
       id: 'equipment-machinery', eyebrow: 'Equipment & Heavy Machinery Monitoring', title: 'Equipment & Heavy Machinery Monitoring',
       body: 'Monitor construction machinery and industrial equipment across project sites with GPS and IoT telematics. Track equipment location, review usage and idle time, and receive maintenance alerts where supported. Improve equipment utilisation, reduce avoidable downtime and maintain better control of machinery across your operations.',
-      image: '/services/smart-iot/equipment-machinery.webp', imageW: 1672, imageH: 941,
+      image: '/services/smart-iot/equipment-machinery.webp', imageAlt: 'Wheel loader filling a dump truck on a construction site', imageW: 1672, imageH: 941,
     },
     {
       id: 'iot-sensors', eyebrow: 'IoT Sensors & Telemetry Projects', title: 'IoT Sensors & Telemetry Projects',
       body: 'Connect business assets with IoT sensors to monitor important operating conditions. Track temperature, fuel and liquid levels, door status, vibration, tilt and generator activity using compatible sensors. Turn collected data into useful alerts and reports to support faster decisions and more efficient operations across the GCC.',
-      image: '/services/smart-iot/iot-sensors.webp', imageW: 1619, imageH: 972,
+      image: '/services/smart-iot/iot-sensors.webp', imageAlt: 'Technician fitting an IoT sensor to a diesel fuel tank and reading it on a phone', imageW: 1619, imageH: 972,
     },
   ],
   features: {

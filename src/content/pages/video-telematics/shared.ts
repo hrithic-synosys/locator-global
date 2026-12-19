@@ -45,6 +45,7 @@ export const sharedVideoTelematics: VideoTelematicsContent = {
         "Real-time driver monitoring, cargo surveillance, and multi-camera recording for trucks, taxis, buses, and commercial fleets.",
       ],
       image: "/services/dashcam-hero-banner.webp",
+      imageAlt: "Dashcam snapshots of roads, vehicles and drivers",
       primaryCta: {
         label: "Get a free quote",
         href: "/get-a-quote",
@@ -201,24 +202,28 @@ export const sharedVideoTelematics: VideoTelematicsContent = {
             "Prevent cargo loss with AI theft detection and HD video proof, speeding claims, reducing fraud disputes, and improving fleet safety across deliveries and loading hubs.",
           image:
             "/services/industries-we-serve/transportation-and-logistics.webp",
+          imageAlt: "AI dashcam view of workers loading boxes into a cargo truck",
         },
         warehouse: {
           title: "Warehouse",
           description:
             "Enable 24/7 AI video monitoring for forklifts and machines, preventing equipment damage, boosting operator accountability, and strengthening warehouse incident reporting.",
           image: "/services/industries-we-serve/warehouse.webp",
+          imageAlt: "AI forklift camera view of a warehouse aisle with workers and a pallet load",
         },
         school: {
           title: "School Districts",
           description:
             "Protect students and drivers with AI behavior monitoring and stop-arm violation evidence, improving road safety, driver training, and regulatory enforcement.",
           image: "/services/industries-we-serve/school-districtse.webp",
+          imageAlt: "AI bus camera view of a school bus driver and students on board",
         },
         waste: {
           title: "Waste Management",
           description:
             "Resolve complaints faster using real-time HD video and portal retrieval, improving driver coaching, service quality, and customer issue resolution.",
           image: "/services/industries-we-serve/waste-management.webp",
+          imageAlt: "AI camera view of a waste collection truck lifting a bin",
         },
         fieldServices: {
           title: "Field Services & Recovery",
@@ -226,6 +231,7 @@ export const sharedVideoTelematics: VideoTelematicsContent = {
             "Provide premium safety assurance with AI-protected video telematics for high-value vehicle transport, validating service completion and adding customer trust through recorded proof.",
           image:
             "/services/industries-we-serve/field-services-and-recovery-vehicles.webp",
+          imageAlt: "AI camera view of a car secured on a recovery truck",
         },
       },
       eyebrow: "Industries we serve",

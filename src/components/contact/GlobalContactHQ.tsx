@@ -195,7 +195,7 @@ export default function GlobalContactHQ() {
       <div className="gch-inner">
         <div className="gch-head" data-reveal>
           <span className="gch-pill">
-            <Image src="/flags/uae.svg" alt="" width={22} height={22} />
+            <Image src="/flags/uae.svg" alt="UAE flag" width={22} height={22} />
             Head office
           </span>
           <h2 className="gch-title" id="gch-heading"><span>Visit Our UAE Head Office</span></h2>

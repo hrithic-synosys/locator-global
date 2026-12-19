@@ -45,7 +45,7 @@ export default function WhoWeAreJourney({ content }: { content?: typeof globalWh
         <div className="wwj-photo" aria-hidden="true">
           <Image
             src="/about/who-we-are/journey-road.png"
-            alt=""
+            alt="A truck and a car on a road leading to the Dubai skyline, with the GCC highlighted on a globe"
             fill
             sizes="(max-width: 860px) 74vw, 1000px"
           />

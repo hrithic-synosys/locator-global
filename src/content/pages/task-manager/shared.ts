@@ -31,6 +31,8 @@ export const sharedTaskManager: TaskManagerContent = {
       "Assign tasks, track progress in real time, and manage field operations effortlessly. Collect data, monitor performance, and keep your team productive from one place.",
     ],
     image: "/services/task-manager-hero-banner.webp",
+    imageAlt:
+      "Operations manager reviewing field tasks on a desktop monitor in an office overlooking the city",
     primaryCta: { label: "Get a Free Quote", href: "/get-a-quote" },
     secondaryCta: { label: "Get a Free Demo", href: "/get-a-free-demo" },
   },

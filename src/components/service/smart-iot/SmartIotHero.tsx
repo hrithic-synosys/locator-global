@@ -5,7 +5,7 @@ import type { SmartIotHeroContent } from '@/content/pages/smart-iot/schema'
 
 const EASE = 'cubic-bezier(.22,.61,.36,1)'
 
-export default function SmartIotHero({ content, bannerImage }: { content?: SmartIotHeroContent; bannerImage?: string }) {
+export default function SmartIotHero({ content, bannerImage, bannerAlt }: { content?: SmartIotHeroContent; bannerImage?: string; bannerAlt?: string }) {
   return (
     <>
       <style>{`
@@ -162,7 +162,7 @@ export default function SmartIotHero({ content, bannerImage }: { content?: Smart
         <div className="si-photo" aria-hidden="true">
           <Image
             src={bannerImage ?? '/services/smart-iot/hero.webp'}
-            alt=""
+            alt={bannerAlt ?? 'Connected trucks, machinery, a boat and IoT sensors linked to a central LOCATOR hub'}
             fill
             priority
             sizes="(max-width: 768px) 68vw, (max-width: 1024px) 56vw, 1180px"

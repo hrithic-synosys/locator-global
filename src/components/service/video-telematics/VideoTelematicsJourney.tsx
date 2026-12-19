@@ -89,7 +89,7 @@ export default function VideoTelematicsJourney({
               {active.image && (
                 <Image
                   src={active.image}
-                  alt=""
+                  alt={active.imageAlt ?? active.title}
                   width={1600}
                   height={1000}
                   sizes="(max-width:800px) 90vw, 50vw"

@@ -134,10 +134,13 @@ function FleetMapCard({ count }: { count: number }) {
 
 // ── Main scroll-driven component ──────────────────────────────────────────────
 
+const industryAlt = (ind: { title: string; alt?: string }) => ind.alt ?? `${ind.title.replace('\n', ' ')} fleet`
+
 export default function ServiceIndustries({ content = sharedFleetTelematics.industries, market }: { content?: FleetContent['industries']; market?: CountryCode }) {
   const INDUSTRIES = useMemo(() => content.order.map(id => ({ ...content.items[id], id })), [content])
   const N = INDUSTRIES.length
   const IMAGE_LIST = useMemo(() => INDUSTRIES.map(i => i.image).filter((s): s is string => !!s), [INDUSTRIES])
+  const IMAGE_ALT = useMemo<Record<string, string>>(() => Object.fromEntries(INDUSTRIES.filter(i => i.image).map(i => [i.image as string, industryAlt(i)])), [INDUSTRIES])
   const wrapRef  = useRef<HTMLDivElement>(null)
   const numRef   = useRef<HTMLDivElement>(null)   // bg number — continuous parallax
   const mapPxRef = useRef<HTMLDivElement>(null)   // map inner — continuous parallax
@@ -369,7 +372,7 @@ export default function ServiceIndustries({ content = sharedFleetTelematics.indu
             already cached and appears instantly when scrolled to. */}
         <div aria-hidden="true" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0, pointerEvents: 'none', top: 0, left: -9999 }}>
           {IMAGE_LIST.map(src => (
-            <Image key={src} src={src} alt="" width={880} height={560} sizes={IMG_SIZES} loading="eager" onLoad={() => markLoaded(src)} />
+            <Image key={src} src={src} alt={IMAGE_ALT[src] ?? ''} width={880} height={560} sizes={IMG_SIZES} loading="eager" onLoad={() => markLoaded(src)} />
           ))}
         </div>
 
@@ -490,7 +493,7 @@ export default function ServiceIndustries({ content = sharedFleetTelematics.indu
                       {!loaded[ind.image] && <div className="ind-skeleton" aria-hidden="true" />}
                       <Image
                         src={ind.image}
-                        alt={`${ind.title.replace('\n', ' ')} fleet`}
+                        alt={industryAlt(ind)}
                         width={ind.imageW}
                         height={ind.imageH}
                         sizes={IMG_SIZES}
@@ -518,7 +521,7 @@ export default function ServiceIndustries({ content = sharedFleetTelematics.indu
                       {!loaded[ind.image] && <div className="ind-skeleton" aria-hidden="true" />}
                       <Image
                         src={ind.image}
-                        alt={`${ind.title.replace('\n', ' ')} fleet`}
+                        alt={industryAlt(ind)}
                         fill
                         sizes={IMG_SIZES}
                         onLoad={() => ind.image && markLoaded(ind.image)}

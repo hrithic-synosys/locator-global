@@ -14,6 +14,9 @@ const clamp01 = (v: number) => Math.min(Math.max(v, 0), 1);
 import { sharedVideoTelematics } from "@/content/pages/video-telematics/shared";
 import type { VideoTelematicsContent } from "@/content/pages/video-telematics/schema";
 
+const alertAlt = (a: { title: string }) =>
+  `${a.title.replace("\n", " ")} — AI dashcam driver monitoring`;
+
 export default function VideoTelematicsAlertsScroll({
   content = sharedVideoTelematics.driverAlerts,
 }: {
@@ -31,6 +34,10 @@ export default function VideoTelematicsAlertsScroll({
   const N = ALERTS.length;
   const IMAGE_LIST = useMemo(
     () => Array.from(new Set(ALERTS.map((a) => a.image))),
+    [ALERTS]
+  );
+  const IMAGE_ALT = useMemo<Record<string, string>>(
+    () => Object.fromEntries(ALERTS.map((a) => [a.image, alertAlt(a)])),
     [ALERTS]
   );
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -324,7 +331,7 @@ export default function VideoTelematicsAlertsScroll({
             <Image
               key={src}
               src={src}
-              alt=""
+              alt={IMAGE_ALT[src] ?? ""}
               width={880}
               height={560}
               sizes={IMG_SIZES}
@@ -500,7 +507,7 @@ export default function VideoTelematicsAlertsScroll({
                   </div>
                   <Image
                     src={alert.image}
-                    alt={`${alert.title.replace("\n", " ")} — AI dashcam driver monitoring`}
+                    alt={alertAlt(alert)}
                     width={alert.imageW}
                     height={alert.imageH}
                     sizes={IMG_SIZES}

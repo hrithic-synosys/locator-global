@@ -49,6 +49,7 @@ export type FleetContent = {
       vehicles: string[];
       count: number;
       image?: string;
+      alt?: string;
       imageW?: number;
       imageH?: number;
       keywords?: string[];
@@ -75,7 +76,7 @@ export type FleetContent = {
   videoTelematics: Copy & {
     cta?: CtaLink;
     stats: Array<{ v: string; l: string }>;
-  } & Ordered<{ title: string; desc: string; image: string }>;
+  } & Ordered<{ title: string; desc: string; image: string; alt: string }>;
   whyChoose: Copy &
     Ordered<{
       title: string;

@@ -155,6 +155,7 @@ export const globalTrackingDevices = {
       choose: {
         title: "Choose Your Device",
         image: "/tracking-devices/fmb120.webp",
+        imageAlt: "Teltonika FMB120 GPS tracker",
         description:
           "Select suitable tracking hardware based on your vehicle, equipment and monitoring requirements.",
       },
@@ -162,18 +163,21 @@ export const globalTrackingDevices = {
         title: "Install & Configure",
         image:
           "/regulatory/securepath-premium/securepath-premium-device-installation.webp",
+        imageAlt: "Illustration of a GPS tracking device being installed in a vehicle",
         description:
           "Configure compatible devices and accessories for the intended tracking application.",
       },
       connect: {
         title: "Connect to LOCATOR",
         image: "/showcase/desktop-dashboard.webp",
+        imageAlt: "LOCATOR fleet dashboard with vehicle locations and activity information",
         description:
           "View supported device information through the fleet management platform.",
       },
       monitor: {
         title: "Monitor Your Operations",
         image: "/showcase/desktop-dashboard.webp",
+        imageAlt: "LOCATOR fleet dashboard with vehicle locations and activity information",
         description:
           "Use available location, vehicle and sensor data to support day-to-day decisions.",
       },

@@ -111,7 +111,7 @@ export default function VideoTelematicsHero({
           <div className="vt-hero-bg" aria-hidden="true">
             <Image
               src={content.image}
-              alt=""
+              alt={content.imageAlt}
               fill
               priority
               sizes="100vw"

@@ -25,6 +25,7 @@ export const globalConstruction: IndustryDetailContent = {
       'Trip History & Reports: Review vehicle movements and activity to support operational planning.',
     ],
     image: '/industries/construction/block-1.webp',
+    imageAlt: 'Technician servicing an excavator engine on a construction site, with a wheel loader behind',
   }],
   sections: [
     {

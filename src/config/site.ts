@@ -13,6 +13,8 @@ export const siteConfig = {
     "LOCATOR delivers GPS fleet tracking, AI video telematics, smart IoT asset monitoring, and RTA-certified solutions across the UAE. Real-time visibility for vehicles, drivers, and business assets.",
   url: siteUrl,
   ogImage: "/brand/og-image.png",
+  ogImageAlt:
+    "LOCATOR home page: user-friendly and affordable GPS tracking system, with tracked vehicles in front of the Dubai skyline",
   locale: "en",
   phone: "+971508746688",
   phoneDisplay: "050 874 66 88",

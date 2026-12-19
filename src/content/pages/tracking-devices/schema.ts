@@ -35,6 +35,7 @@ export type TrackingDevicesContent = {
     accent: string;
     paragraphs: string[];
     image: string;
+    imageAlt: string;
     primaryCta: CtaLink;
     secondaryCta: CtaLink;
   };

@@ -413,7 +413,7 @@ export default function DeviceCarousel({ content = sharedTrackingDevices.catalog
                     {d.image && (
                       <Image
                         src={d.image}
-                        alt={d.name}
+                        alt={d.imageAlt ?? d.name}
                         width={d.imageW ?? 600}
                         height={d.imageH ?? 600}
                         priority={i < 3}
@@ -492,7 +492,7 @@ export default function DeviceCarousel({ content = sharedTrackingDevices.catalog
               aria-label={d.name}
               onClick={() => go(i)}
             >
-              {d.image && <Image src={d.image} alt="" width={64} height={64} draggable={false} />}
+              {d.image && <Image src={d.image} alt={d.imageAlt ?? d.name} width={64} height={64} draggable={false} />}
             </button>
           ))}
         </div>
@@ -523,7 +523,7 @@ export default function DeviceCarousel({ content = sharedTrackingDevices.catalog
             </button>
             <Image
               src={device.image}
-              alt={device.name}
+              alt={device.imageAlt ?? device.name}
               width={device.imageW ?? 600}
               height={device.imageH ?? 600}
             />

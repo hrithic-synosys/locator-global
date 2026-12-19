@@ -45,7 +45,8 @@ export const globalFieldServices: IndustryDetailContent = {
         "Working-Time Monitoring: Review available trip and activity data to support workforce planning.",
         "Centralized Dashboard: Monitor fleet activity and connected operations from one platform."
       ],
-      "image": "/industries/field-services/block-1.webp"
+      "image": "/industries/field-services/block-1.webp",
+      "imageAlt": "Field technician with a tool bag and cables beside a service van fitted with storage racks"
     }
   ],
   "sections": [
