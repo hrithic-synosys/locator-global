@@ -42,7 +42,7 @@ export default async function Home({ params }: { params: Promise<{ market: Count
   const { market } = await params;
   return (
     <main className="home-main min-h-screen bg-white relative">
-      <HeroSection />
+      <HeroSection market={market} />
 
       {/* Road needs elevated z-index to layer over hero bottom edge */}
       <div style={{ position: 'relative', zIndex: 200 }}>
