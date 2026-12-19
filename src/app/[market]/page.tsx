@@ -10,6 +10,7 @@ import AnimatedGlobeHero from "@/components/AnimatedGlobeHero";
 import VideoHeroSection from "@/components/VideoHeroSection";
 import SmartIoT from "@/components/SmartIoT";
 import Footer from "@/components/layouts/Footer";
+import { saHome } from "@/content/pages/home/sa";
 
 // Bottom-of-page sections: self-contained (no shared scroll context), so we
 // defer their client JS into separate chunks. SSR stays ON — the HTML is still
@@ -40,30 +41,43 @@ const pageMetadata: Metadata = {
 // unaffected.
 export default async function Home({ params }: { params: Promise<{ market: CountryCode }> }) {
   const { market } = await params;
+  const content = market === 'sa' ? saHome : undefined;
   return (
     <main className="home-main min-h-screen bg-white relative">
-      <HeroSection market={market} />
+      <HeroSection market={market} headlines={content?.hero} />
 
       {/* Road needs elevated z-index to layer over hero bottom edge */}
       <div style={{ position: 'relative', zIndex: 200 }}>
         <RoadSection />
       </div>
 
-      <ScrollShowcase />
-      <FeatureSlider />
+      <ScrollShowcase copy={content && [content.fleet, content.video]} />
+      <FeatureSlider copy={content?.taskManager} />
       {/* Global drops the "UAE" from the heading; it still ends "with Real-Time Control". */}
-      <SmartIoT {...(market === 'global' ? { heading: 'Smart IoT & GPS Asset Tracking Solutions' } : {})} />
-      <AnimatedGlobeHero />
-      <VideoHeroSection />
+      <SmartIoT {...(content?.smartIoT ?? (market === 'global' ? { heading: 'Smart IoT & GPS Asset Tracking Solutions' } : {}))} />
+      <AnimatedGlobeHero stats={content?.stats} />
+      <VideoHeroSection {...(content && {
+        headline: content.hero[0].before + content.hero[0].emphasis + content.hero[0].after,
+        subline: content.hero[0].sub,
+      })} />
       <TestimonialCarousel />
       <LogoMarquee />
-      <BlogSection />
-      <Footer />
+      <BlogSection copy={content?.blog} />
+      <Footer quickContactCopy={content?.quickContact} />
     </main>
   );
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ market: CountryCode }> }): Promise<Metadata> {
   const { market } = await params;
+  if (market === 'sa') {
+    const { title, description, keywords } = saHome.seo;
+    return marketMetadata({
+      title: { absolute: title },
+      description,
+      keywords,
+      openGraph: { title, description, type: 'website' },
+    }, market, "/");
+  }
   return marketMetadata(pageMetadata, market, "/");
 }

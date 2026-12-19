@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import Link from '@/components/country/CountryLink'
 import type { CountryCode } from '@/config/countries'
+import type { saHome } from '@/content/pages/home/sa'
 import Navbar from './Navbar'
 
 // The hero is full-bleed, so nothing here was ever "squeezed into a container" — the
@@ -84,8 +85,12 @@ const heroHeadlines = [
   },
 ]
 
-export default function HeroSection({ market }: { market: CountryCode }) {
+export default function HeroSection({ market, headlines }: { market: CountryCode; headlines?: typeof saHome.hero }) {
   const isSaudi = market === 'sa'
+  const slides = headlines?.map(({ before, emphasis, after, sub }) => ({
+    heading: <>{before}<span style={{ fontWeight: 600 }}>{emphasis}</span>{after}</>,
+    sub,
+  })) ?? heroHeadlines
 
   return (
     <section
@@ -488,7 +493,7 @@ export default function HeroSection({ market }: { market: CountryCode }) {
           override previously had to fight with !important. */}
       <div className="hero-headline-wrap">
         <div className="hero-headline-stack">
-          {heroHeadlines.map((item, i) => (
+          {slides.map((item, i) => (
             <div
               key={i}
               className={`hero-headline-slide hero-headline-slide-${i + 1}`}

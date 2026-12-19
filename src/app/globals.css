@@ -4558,4 +4558,9 @@ span[style*="height: 4px"][style*="border-radius: 999px"] {
     font-size: clamp(14px, 3.65vw, 21px) !important;
   }
   .home-main .hero-mobile-ctas { margin-top: 20px; }
+
+  /* Reserve the right edge for the floating call and WhatsApp buttons. */
+  .home-main .hero-section-sa .hero-headline-stack {
+    padding-right: 48px;
+  }
 }

@@ -11,6 +11,7 @@ import {
   sendQuickContact,
 } from "@/app/actions/send-quick-contact";
 import { trackLeadSubmission } from "@/lib/analytics";
+import type { saHome } from "@/content/pages/home/sa";
 
 const companyLinks = [
   { href: "/about/who-we-are", label: "Who We Are" },
@@ -119,7 +120,8 @@ const INPUT_BASE: React.CSSProperties = {
 
 const initialState: QuickMessageFormState = { success: false };
 
-export default function Footer() {
+export default function Footer({ quickContactCopy }: { quickContactCopy?: typeof saHome.quickContact }) {
+  const ContactHeading = quickContactCopy ? "h2" : "h3";
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -279,7 +281,7 @@ export default function Footer() {
               transition: `box-shadow 320ms ${EASE}, transform 320ms ${EASE}`,
             }}
           >
-            <h3
+            <ContactHeading
               style={{
                 color: "#1360ee",
                 fontSize: "var(--f-13)",
@@ -303,7 +305,7 @@ export default function Footer() {
                 }}
               />
               Quick Contact
-            </h3>
+            </ContactHeading>
 
             <form
               ref={formRef}
@@ -385,8 +387,20 @@ export default function Footer() {
                   Message sent — we'll be in touch soon.
                 </p>
               )}
-              <PrivacyNotice />
-                {verificationActive ? <TurnstileField action="quick_contact" onTokenChange={setTurnstileToken} resetKey={quickContactState} /> : <div style={{ minHeight: 65 }} aria-live="polite"><p style={{ fontSize: 12, color: "#526071" }}>Security verification starts when you use this form.</p></div>}
+              {quickContactCopy ? (
+                <PrivacyNotice linkIntro="See our" linkText="privacy policy">
+                  {quickContactCopy.privacy}
+                </PrivacyNotice>
+              ) : <PrivacyNotice />}
+              {verificationActive ? (
+                <TurnstileField action="quick_contact" onTokenChange={setTurnstileToken} resetKey={quickContactState} />
+              ) : (
+                <div style={{ minHeight: 65 }} aria-live="polite">
+                  <p style={{ fontSize: 12, color: "#526071" }}>
+                    {quickContactCopy?.security ?? "Security verification starts when you use this form."}
+                  </p>
+                </div>
+              )}
               <button
                 className="footer-btn-primary"
                 type="submit"
