@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Image, { getImageProps } from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/country/CountryLink'
 import NewsroomRail from './NewsroomRail'
 // import SocialCard from './SocialCard'
 import NewsroomWatch from './NewsroomWatch'
@@ -13,6 +13,7 @@ import {
   CATEGORY_LABEL,
   EVENT_ITEMS,
   EVENTS_BASE,
+  GALLERY_ITEMS,
   hasPage,
   MEDIA_MENTIONS,
   NEWS_ITEMS,
@@ -26,6 +27,7 @@ import {
 } from './newsroom-data'
 import { BLOG_BASE } from './blog/blog-index'
 import SocialPreviewCard from './SocialPreviewCard'
+import CountryAnchor from '@/components/country/CountryAnchor'
 
 const EASE = 'cubic-bezier(.22,.61,.36,1)'
 
@@ -48,10 +50,24 @@ function SocialGridCard({ post }: { post: SocialPost }) {
   const [head, ...rest] = post.text.split('\n').map((l) => l.trim()).filter(Boolean)
   const excerpt = rest.join(' ')
   return (
-    <a href={post.href} target="_blank" rel="noopener noreferrer" className="nrb-card nrb-card--social">
+    <CountryAnchor href={post.href} target="_blank" rel="noopener noreferrer" className="nrb-card nrb-card--social">
       <div className="nrb-card-media">
         <Image src={post.image} alt={post.alt ?? ''} fill sizes="(max-width: 700px) 100vw, 340px" />
         <span className="nrb-chip" style={{ background: net.color }}>{net.label}</span>
+        {/* Same play marks as the feed cards below (SocialPreviewCard). */}
+        {post.type === 'video' && (
+          <span className="nrb-social-play" aria-hidden="true">
+            <svg width="60" height="60" viewBox="0 0 512 512" fill="#ffffff">
+              <path d="m354.2,247.4l-135.1-92.4c-4.2-3.1-15.4-3.1-16.3,8.6v184.8c1,11.7 12.4,11.9 16.3,8.6l135.1-92.4c3.5-2.1 8.3-10.7 0-17.2zm-130.5,81.3v-145.4l106.1,72.7-106.1,72.7z" />
+              <path d="M256,11C120.9,11,11,120.9,11,256s109.9,245,245,245s245-109.9,245-245S391.1,11,256,11z M256,480.1 C132.4,480.1,31.9,379.6,31.9,256S132.4,31.9,256,31.9S480.1,132.4,480.1,256S379.6,480.1,256,480.1z" />
+            </svg>
+          </span>
+        )}
+        {post.network === 'youtube' && (
+          <span className="nrb-social-play nrb-social-play--yt" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5Z" /></svg>
+          </span>
+        )}
       </div>
       <div className="nrb-card-body">
         <span className="nrb-card-date">{post.handle} · {post.time}</span>
@@ -59,7 +75,7 @@ function SocialGridCard({ post }: { post: SocialPost }) {
         {excerpt && <p className="nrb-card-excerpt">{excerpt}</p>}
         <span className="nrb-card-more">View on {net.label} →</span>
       </div>
-    </a>
+    </CountryAnchor>
   )
 }
 
@@ -125,7 +141,7 @@ function Card({ item, size = 'md' }: { item: NewsItem; size?: 'md' | 'lg' }) {
         <span className="nrb-card-date">{item.date}</span>
         <h3 className="nrb-card-title">{item.title}</h3>
         <p className="nrb-card-excerpt">{item.excerpt}</p>
-        <span className="nrb-card-more">Read More →</span>
+        <span className="nrb-card-more">{item.cta ?? 'Read More →'}</span>
       </div>
     </Shell>
   )
@@ -206,15 +222,28 @@ export default function NewsroomBoard() {
     }
     const onWatch = (e: Event) => open((e as CustomEvent<WatchRequest>).detail ?? { play: false }, true)
     const onHashChange = () => fromHash(true)
+    // #newsroom-social, #newsroom-media … (View All links) open that tab.
+    const tabFromHash = (scroll: boolean) => {
+      const id = window.location.hash.replace(/^#newsroom-/, '')
+      if (id === window.location.hash || !TABS.some((t) => t.id === id)) return
+      setTab(id as Tab)
+      if (scroll) requestAnimationFrame(() => document.getElementById('newsroom-feed')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    }
+    const onTabHash = () => tabFromHash(true)
 
     // Next frame: after hydration, and keeps state updates out of the effect body.
-    const raf = requestAnimationFrame(() => fromHash(false))
+    const raf = requestAnimationFrame(() => {
+      fromHash(false)
+      tabFromHash(true)
+    })
     window.addEventListener(WATCH_EVENT, onWatch)
     window.addEventListener('hashchange', onHashChange)
+    window.addEventListener('hashchange', onTabHash)
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener(WATCH_EVENT, onWatch)
       window.removeEventListener('hashchange', onHashChange)
+      window.removeEventListener('hashchange', onTabHash)
     }
   }, [])
 
@@ -222,6 +251,7 @@ export default function NewsroomBoard() {
   // filter runs over depends on which tab is active.
   const pool = useMemo(() => {
     if (tab === 'blog') return BLOG_POSTS
+    if (tab === 'gallery') return GALLERY_ITEMS
     if (tab === 'all') return NEWS_ITEMS
     if (tab === 'events') return EVENT_ITEMS
     return NEWS_ITEMS.filter((i) => i.category === tab)
@@ -301,6 +331,17 @@ export default function NewsroomBoard() {
           transition: transform .22s ${EASE};
         }
         .nrb-card:hover .nrb-card-play { transform: scale(1.08); }
+        .nrb-social-play {
+          position: absolute; inset: 0; margin: auto; z-index: 2;
+          width: 62px; height: 62px; display: grid; place-items: center; pointer-events: none;
+          filter: drop-shadow(0 4px 14px rgba(0,0,0,.45));
+          transition: transform .22s ${EASE};
+        }
+        .nrb-social-play--yt {
+          width: 62px; height: 44px; border-radius: 11px; filter: none;
+          background: rgba(230,57,70,.95); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+        }
+        .nrb-card:hover .nrb-social-play { transform: scale(1.08); }
         .nrb-card-dur {
           position: absolute; right: 10px; bottom: 10px; z-index: 2;
           font-size: var(--f-10-5); font-weight: 700; color: #fff;
@@ -570,7 +611,7 @@ export default function NewsroomBoard() {
                     </div>
                     <div className="nrb-tl">
                       {RELEASE_TIMELINE.map((r) => (
-                        <a key={r.version} href={r.href} className="nrb-tl-row">
+                        <CountryAnchor key={r.version} href={r.href} className="nrb-tl-row">
                           <div className="nrb-tl-ver">
                             <b>{r.version}</b>
                             {r.latest && <span className="nrb-tl-latest">Latest</span>}
@@ -581,7 +622,7 @@ export default function NewsroomBoard() {
                             <p className="nrb-tl-body">{r.body}</p>
                           </div>
                           <span className="nrb-tl-link">Read More →</span>
-                        </a>
+                        </CountryAnchor>
                       ))}
                     </div>
                   </div>
@@ -604,7 +645,7 @@ export default function NewsroomBoard() {
                             <p className="nrb-ev-title">{e.title}</p>
                             <p className="nrb-ev-meta">{e.meta}</p>
                           </div>
-                          <a href={e.href} className="nrb-ev-cta">{e.cta}</a>
+                          <CountryAnchor href={e.href} className="nrb-ev-cta">{e.cta}</CountryAnchor>
                         </div>
                       ))}
                     </div>
@@ -638,7 +679,7 @@ export default function NewsroomBoard() {
             {tab === 'media' && (
               <div className="nrb-media">
                 {MEDIA_MENTIONS.map((m) => (
-                  <a key={m.id} href={m.href} target="_blank" rel="noopener noreferrer" className="nrb-card">
+                  <CountryAnchor key={m.id} href={m.href} target="_blank" rel="noopener noreferrer" className="nrb-card">
                     <div className="nrb-card-media">
                       <Image src={m.image} alt={m.alt ?? ''} fill sizes="(max-width: 700px) 100vw, 400px" />
                       <span className="nrb-chip" style={{ background: '#475569' }}>{m.publication}</span>
@@ -648,7 +689,7 @@ export default function NewsroomBoard() {
                       <h3 className="nrb-card-title">{m.title}</h3>
                       <span className="nrb-card-more">Read Article →</span>
                     </div>
-                  </a>
+                  </CountryAnchor>
                 ))}
               </div>
             )}
@@ -668,6 +709,12 @@ export default function NewsroomBoard() {
                 <Link href={BLOG_BASE} className="nrb-viewall">
                   View all articles →
                 </Link>
+              </div>
+            )}
+
+            {tab === 'gallery' && (
+              <div className="nrb-section-head">
+                <h2>Photo galleries</h2>
               </div>
             )}
 
