@@ -962,7 +962,7 @@ export default forwardRef(function Scene4Pricing(_props, ref) {
           {/* Section-based preparation loads the dashboard before its pinned reveal. */}
           <Image
             src="/showcase/video-telematics-dashboard.webp"
-            alt="Video telematics dashboard"
+            alt="LOCATOR video telematics dashboard with live road and cabin camera feeds"
             fill
             sizes={`${FW}px`}
             loading="lazy"
@@ -994,7 +994,7 @@ export default forwardRef(function Scene4Pricing(_props, ref) {
       >
         <Image
           src="/showcase/vehicle-hover-popup.webp"
-          alt="Vehicle hover popup"
+          alt="LOCATOR vehicle popup with a moving vehicle’s speed, time and address"
           fill
           sizes="250px"
           loading="lazy"

@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/country/CountryLink'
 import { CATEGORY_LABEL, EVENT_ITEMS, hasPage, type NewsItem } from '../newsroom-data'
 
 const EASE = 'cubic-bezier(.22,.61,.36,1)'

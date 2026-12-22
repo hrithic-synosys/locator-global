@@ -22,13 +22,13 @@ export default function GlobalContactOffices() {
                 <Image
                   className={styles.photo}
                   src={office.image}
-                  alt=""
+                  alt={office.imageAlt}
                   fill
                   sizes="(max-width: 639px) calc(100vw - 40px), (max-width: 1023px) 48vw, (max-width: 1440px) 32vw, 440px"
                 />
                 <div className={styles.overlay}>
                   <p className={styles.country}>
-                    <Image src={office.flag} alt="" width={26} height={26} />
+                    <Image src={office.flag} alt={`${office.country} flag`} width={26} height={26} />
                     {office.country}
                   </p>
                   {office.badge && <span className={styles.badge}>{office.badge}</span>}

@@ -44,7 +44,8 @@ export const globalFoodBeverage: IndustryDetailContent = {
         "Driver Activity Insights: Review available driving and vehicle activity data.",
         "Fleet Reports: Use trip and movement reports to support distribution planning."
       ],
-      "image": "/industries/food-beverage/block-1.webp"
+      "image": "/industries/food-beverage/block-1.webp",
+      "imageAlt": "Workers unloading crates of fresh produce from a refrigerated truck at a warehouse"
     }
   ],
   "sections": [

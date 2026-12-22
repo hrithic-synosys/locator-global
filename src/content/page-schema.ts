@@ -25,6 +25,7 @@ export type ContentCard = {
   description: string;
   icon?: "camera" | "shield" | "monitor" | "cargo" | "cost";
   image?: string;
+  imageAlt?: string;
 };
 export type CardSection = {
   heading: string;

@@ -117,7 +117,7 @@ export default function GlobalRegulatoryPage() {
 
       <section className="gr-hero" aria-labelledby="gr-title">
         <div className="gr-hero-photo" aria-hidden="true">
-          <Image src="/regulatory/shahin/shahin-banner.webp" alt="" fill sizes="100vw" priority />
+          <Image src="/regulatory/shahin/shahin-banner.webp" alt="Container truck on a highway at sunset with port cranes in the distance" fill sizes="100vw" priority />
         </div>
         <div className="gr-hero-scrim" aria-hidden="true" />
         <div className="gr-wrap gr-hero-grid">

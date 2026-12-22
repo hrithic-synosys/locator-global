@@ -156,7 +156,7 @@ export default function TaskManagerHero({ content = sharedTaskManager.hero }: { 
         <div className="tm-photo" aria-hidden="true">
           <Image
             src={content.image}
-            alt=""
+            alt={content.imageAlt}
             fill
             priority
             sizes="100vw"

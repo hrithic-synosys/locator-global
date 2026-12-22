@@ -169,7 +169,7 @@ export default function VehicleTrackingHero({ content }: { content?: typeof glob
               <p className="vth-proof-label">{content?.supporting ?? 'Trusted by fleets across the Emirates'}</p>
               <div className="vth-proof-row">
                 {PROOF.map(p => (
-                  <Image key={p.name} src={p.src} alt={p.name} width={160} height={60} sizes="160px" />
+                  <Image key={p.name} src={p.src} alt={`${p.name} logo`} width={160} height={60} sizes="160px" />
                 ))}
               </div>
             </div>

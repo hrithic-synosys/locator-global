@@ -11,7 +11,7 @@ export type IndustryDetailSection =
 export type IndustryDetailContent = {
   seo: { title: string; description: string; keywords: string[] };
   hero: IndustriesHeroContent & { image: string };
-  blocks: Array<IndustryBlock & { image?: string; imagePosition?: string }>;
+  blocks: Array<IndustryBlock & { image?: string; imageAlt?: string; imagePosition?: string }>;
   utilisation?: IndustryShowcaseContent;
   applications?: IndustryShowcaseContent;
   sections?: IndustryDetailSection[];

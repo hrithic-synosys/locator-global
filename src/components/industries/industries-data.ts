@@ -20,18 +20,20 @@ export type Industry = {
   cardTag: string
   /** Card thumbnail image (grid on /industries page). */
   image: string
+  imageAlt: string
   imageW: number
   imageH: number
   /** Hero banner background image (detail page). */
   heroImage: string
+  heroImageAlt: string
   heroImageW: number
   heroImageH: number
   /** Hero banner headline (the doc's "Banner" line). */
   tagline: string
   /** Hero banner sub-paragraph. */
   lead: string
-  block1: IndustryBlock & { image?: string; imagePosition?: string }
-  block2: IndustryBlock & { image?: string; imagePosition?: string }
+  block1: IndustryBlock & { image?: string; imageAlt?: string; imagePosition?: string }
+  block2: IndustryBlock & { image?: string; imageAlt?: string; imagePosition?: string }
 }
 
 export const INDUSTRIES: Industry[] = [
@@ -40,9 +42,11 @@ export const INDUSTRIES: Industry[] = [
     name: 'Rental & Leasing',
     cardTag: 'Rental and leasing companies',
     image: '/industries/rental-leasing/card.webp',
+    imageAlt: 'Car keys handed over in front of a row of rental cars',
     imageW: 1254,
     imageH: 1254,
     heroImage: '/industries/rental-leasing/card.webp',
+    heroImageAlt: 'Car keys handed over in front of a row of rental cars',
     heroImageW: 1254,
     heroImageH: 1254,
     tagline: 'Track, Protect and Optimize Every Rental Asset',
@@ -64,6 +68,7 @@ export const INDUSTRIES: Industry[] = [
         'Remote immobilization for compatible assets',
       ],
       image: '/industries/rental-leasing/block-1.webp',
+      imageAlt: 'Excavator at work on a construction site, one of the rental assets LOCATOR tracks',
     },
     block2: {
       title: 'Reduce Theft, Misuse and Rental Risk',
@@ -81,6 +86,7 @@ export const INDUSTRIES: Industry[] = [
         'Reliable activity records for disputes and investigations',
       ],
       image: '/industries/rental-leasing/block-2.webp',
+      imageAlt: 'Thief forcing open the door of a parked car',
     },
   },
   {
@@ -88,9 +94,11 @@ export const INDUSTRIES: Industry[] = [
     name: 'Transportation & Logistics',
     cardTag: 'Logistics and freight fleets',
     image: '/industries/transportation-logistics/card.webp',
+    imageAlt: 'Container truck at a port beside ship-to-shore cranes',
     imageW: 1254,
     imageH: 1254,
     heroImage: '/industries/transportation-logistics/hero.webp',
+    heroImageAlt: 'Aerial view of trucks and containers in a logistics yard',
     heroImageW: 1254,
     heroImageH: 1254,
     tagline: 'Smarter Fleet Operations. Faster Deliveries. Lower Costs.',
@@ -111,6 +119,7 @@ export const INDUSTRIES: Industry[] = [
         'Multi-branch and multi-fleet monitoring',
       ],
       image: '/industries/transportation-logistics/block-1.webp',
+      imageAlt: 'Delivery vans driving on a palm-lined city road',
     },
     block2: {
       title: 'Improve Safety, Efficiency, and Profitability',
@@ -128,6 +137,7 @@ export const INDUSTRIES: Industry[] = [
         'Integrate with ERP, CRM, dispatch, and logistics systems',
       ],
       image: '/industries/transportation-logistics/block-2.webp',
+      imageAlt: 'Driver refuelling a vehicle at a fuel pump',
     },
   },
   {
@@ -135,9 +145,11 @@ export const INDUSTRIES: Industry[] = [
     name: 'Courier & Last Mile Delivery',
     cardTag: 'Courier and last-mile delivery',
     image: '/industries/courier-last-mile-delivery/card.webp',
+    imageAlt: 'Courier loading parcels into a delivery van',
     imageW: 1254,
     imageH: 1254,
     heroImage: '/industries/courier-last-mile-delivery/hero.webp',
+    heroImageAlt: 'Couriers loading parcels into delivery vans at a distribution hub',
     heroImageW: 1254,
     heroImageH: 1254,
     tagline: 'Smarter GPS Tracking for Courier & Last-Mile Delivery',
@@ -156,6 +168,7 @@ export const INDUSTRIES: Industry[] = [
         'Accurate customer delivery updates',
       ],
       image: '/industries/courier-last-mile-delivery/block-1.png',
+      imageAlt: 'Delivery rider and van travelling on a desert highway',
     },
     block2: {
       title: 'Faster and More Efficient Last-Mile Operations',
@@ -172,6 +185,7 @@ export const INDUSTRIES: Industry[] = [
         'Improved fleet productivity and customer satisfaction',
       ],
       image: '/industries/courier-last-mile-delivery/block-2.png',
+      imageAlt: 'Delivery vans at a warehouse loading bay',
       // Loading dock, van and gate all sit close to the photo's right edge —
       // a centered crop was clipping into them. Anchoring right instead
       // trims the crop entirely from the (mostly empty) left side.
@@ -183,9 +197,11 @@ export const INDUSTRIES: Industry[] = [
     name: 'Construction',
     cardTag: 'Construction and heavy equipment',
     image: '/industries/construction/card.webp',
+    imageAlt: 'Concrete mixer and tipper truck on a construction site',
     imageW: 1254,
     imageH: 1254,
     heroImage: '/industries/construction/hero.webp',
+    heroImageAlt: 'Site worker walking past a truck and scaffolding on a construction site',
     heroImageW: 1254,
     heroImageH: 1254,
     tagline: 'GPS Tracking and Telematics for Construction Fleets',
@@ -204,6 +220,7 @@ export const INDUSTRIES: Industry[] = [
         'Theft and unauthorized-movement alerts',
       ],
       image: '/industries/construction/block-1.webp',
+      imageAlt: 'Mechanic servicing an excavator engine on a construction site',
     },
     block2: {
       title: 'Improve Construction Fleet Efficiency',
@@ -220,6 +237,7 @@ export const INDUSTRIES: Industry[] = [
         'ERP and project-system integration',
       ],
       image: '/industries/construction/block-2.webp',
+      imageAlt: 'Excavator digging beside a pickup truck on a construction site',
     },
   },
   {
@@ -227,9 +245,11 @@ export const INDUSTRIES: Industry[] = [
     name: 'Field Services',
     cardTag: 'Field service and mobile teams',
     image: '/industries/field-services/card.webp',
+    imageAlt: 'Technician servicing an outdoor AC unit beside his service van',
     imageW: 1254,
     imageH: 1254,
     heroImage: '/industries/field-services/card.webp',
+    heroImageAlt: 'Technician servicing an outdoor AC unit beside his service van',
     heroImageW: 1254,
     heroImageH: 1254,
     tagline: 'GPS Tracking and Telematics for Field Services',
@@ -248,6 +268,7 @@ export const INDUSTRIES: Industry[] = [
         'Accurate ETA and customer updates',
       ],
       image: '/industries/field-services/block-1.webp',
+      imageAlt: 'Technician taking a tool bag from a stocked service van',
     },
     block2: {
       title: 'Smarter Field Service Operations',
@@ -264,6 +285,7 @@ export const INDUSTRIES: Industry[] = [
         'CRM, ERP, and field-service integration',
       ],
       image: '/industries/field-services/block-2.webp',
+      imageAlt: 'Technician checking an equipment panel on a tablet beside his van',
     },
   },
   {
@@ -271,9 +293,11 @@ export const INDUSTRIES: Industry[] = [
     name: 'Food & Beverage',
     cardTag: 'Food and beverage distribution',
     image: '/industries/food-beverage/card.webp',
+    imageAlt: 'Workers unloading boxed groceries from a delivery truck at a warehouse',
     imageW: 1254,
     imageH: 1254,
     heroImage: '/industries/food-beverage/card.webp',
+    heroImageAlt: 'Workers unloading boxed groceries from a delivery truck at a warehouse',
     heroImageW: 1254,
     heroImageH: 1254,
     tagline: 'GPS Tracking and Telematics for Food & Beverage Delivery',
@@ -292,6 +316,7 @@ export const INDUSTRIES: Industry[] = [
         'Geofence and delivery alerts',
       ],
       image: '/industries/food-beverage/block-1.webp',
+      imageAlt: 'Fresh produce being loaded into a refrigerated truck',
     },
     block2: {
       title: 'Smarter Food Distribution Operations',
@@ -308,6 +333,7 @@ export const INDUSTRIES: Industry[] = [
         'ERP and order-management integration',
       ],
       image: '/industries/food-beverage/block-2.webp',
+      imageAlt: 'Refrigerated food delivery truck on a city road',
     },
   },
 ]

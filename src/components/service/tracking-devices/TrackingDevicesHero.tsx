@@ -12,6 +12,7 @@ export default function TrackingDevicesHero({ content = sharedTrackingDevices.he
   if (content.eyebrowStyle === 'compact') {
     return <SmartIotHero
       bannerImage={content.image}
+      bannerAlt={content.imageAlt}
       content={{
         eyebrow: content.eyebrow,
         heading: content.heading,
@@ -180,7 +181,7 @@ export default function TrackingDevicesHero({ content = sharedTrackingDevices.he
         <div className="td-photo" aria-hidden="true">
           <Image
             src={content.image}
-            alt=""
+            alt={content.imageAlt}
             fill
             priority
             sizes="100vw"

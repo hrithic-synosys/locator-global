@@ -22,6 +22,7 @@ export const globalCourierDelivery: IndustryDetailContent = {
     featuresLabel: '',
     features: ['Live GPS vehicle tracking', 'Route history and trip playback', 'Geofence and movement alerts', 'Stop and idle-time monitoring', 'Multi-vehicle fleet visibility', 'Delivery task status updates through supported workflows'],
     image: '/industries/courier-last-mile-delivery/block-1.png',
+    imageAlt: 'Delivery rider on a motorbike and a delivery van on a highway',
   }],
   sections: [
     {

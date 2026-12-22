@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import type { Industry, IndustryBlock } from './industries-data'
 
-function Block({ block, image, imagePosition, flip, shaded }: { block: IndustryBlock; image: string; imagePosition?: string; flip: boolean; shaded: boolean }) {
+function Block({ block, image, imageAlt, imagePosition, flip, shaded }: { block: IndustryBlock; image: string; imageAlt: string; imagePosition?: string; flip: boolean; shaded: boolean }) {
   return (
     <section className="ixb-sec" style={shaded ? { background: '#f7f9fc' } : undefined}>
       <div className={`ixb-grid${flip ? ' flip' : ''}`}>
@@ -25,7 +25,7 @@ function Block({ block, image, imagePosition, flip, shaded }: { block: IndustryB
         </div>
         <div className="ixb-viz" data-reveal={flip ? 'left' : 'right'}>
           <div className="ixb-frame">
-            <Image src={image} alt="" fill sizes="(max-width: 768px) 90vw, (max-width: 1080px) 85vw, (max-width: 1400px) 45vw, 50vw" style={{ objectFit: 'cover', objectPosition: imagePosition || 'center' }} />
+            <Image src={image} alt={imageAlt} fill sizes="(max-width: 768px) 90vw, (max-width: 1080px) 85vw, (max-width: 1400px) 45vw, 50vw" style={{ objectFit: 'cover', objectPosition: imagePosition || 'center' }} />
           </div>
         </div>
       </div>
@@ -33,7 +33,7 @@ function Block({ block, image, imagePosition, flip, shaded }: { block: IndustryB
   )
 }
 
-export default function IndustryBlocks({ industry, blocks }: { industry: Industry; blocks?: Array<IndustryBlock & { image?: string; imagePosition?: string }> }) {
+export default function IndustryBlocks({ industry, blocks }: { industry: Industry; blocks?: Array<IndustryBlock & { image?: string; imageAlt?: string; imagePosition?: string }> }) {
   return (
     <>
       <style>{`
@@ -86,7 +86,7 @@ export default function IndustryBlocks({ industry, blocks }: { industry: Industr
         }
       `}</style>
 
-      {(blocks ?? [industry.block1, industry.block2]).map((block, index) => <Block key={index} block={block} image={block.image || industry.image} imagePosition={block.imagePosition} flip={index % 2 === 1} shaded={index % 2 === 1} />)}
+      {(blocks ?? [industry.block1, industry.block2]).map((block, index) => <Block key={index} block={block} image={block.image || industry.image} imageAlt={(block.image && block.imageAlt) || industry.imageAlt} imagePosition={block.imagePosition} flip={index % 2 === 1} shaded={index % 2 === 1} />)}
     </>
   )
 }

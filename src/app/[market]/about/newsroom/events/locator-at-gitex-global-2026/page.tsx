@@ -15,7 +15,7 @@ import GitexMeet from '@/components/about/newsroom/events/gitex-2026/GitexMeet'
 import GitexClosing from '@/components/about/newsroom/events/gitex-2026/GitexClosing'
 import GitexFaq from '@/components/about/newsroom/events/gitex-2026/GitexFaq'
 import { GitexBaseStyles } from '@/components/about/newsroom/events/gitex-2026/GitexText'
-import { GITEX_ASSETS } from '@/components/about/newsroom/events/gitex-2026/gitex-2026-data'
+import { GITEX_ASSETS, GITEX_AUTHOR } from '@/components/about/newsroom/events/gitex-2026/gitex-2026-data'
 import { EVENTS_BASE, GITEX_2026_HREF } from '@/components/about/newsroom/newsroom-data'
 import { siteConfig, siteUrl } from '@/config/site'
 
@@ -58,6 +58,7 @@ const pageMetadata: Metadata = {
   description: DESCRIPTION,
   keywords: KEYWORDS,
   alternates: { canonical: GITEX_2026_HREF },
+  authors: [{ name: GITEX_AUTHOR.name, url: GITEX_AUTHOR.linkedin }],
   // Page-level openGraph/twitter replace the layout's objects wholesale, so the
   // site name and locale are restated here.
   openGraph: {
@@ -68,7 +69,7 @@ const pageMetadata: Metadata = {
     siteName: siteConfig.name,
     locale: siteConfig.locale,
     publishedTime: PUBLISHED,
-    authors: [siteConfig.name],
+    authors: [GITEX_AUTHOR.linkedin],
     tags: KEYWORDS.slice(0, 3),
     images: [FEATURED],
   },
@@ -103,7 +104,7 @@ export default function LocatorAtGitexGlobal2026Page() {
         keywords: KEYWORDS.join(', '),
         articleSection: 'Events',
         mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-        author: { '@type': 'Organization', name: siteConfig.name, url: siteUrl },
+        author: { '@type': 'Person', name: GITEX_AUTHOR.name, url: GITEX_AUTHOR.linkedin },
         publisher: {
           '@type': 'Organization',
           name: siteConfig.name,

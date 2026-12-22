@@ -28,7 +28,11 @@ export default function NewsroomHero() {
            toward the globe (right two-thirds of the source image), which is
            the visual focal point, so a narrow crop keeps it in frame instead
            of centring on the empty dark space to its left. */
-        .nrh-photo { position: relative; overflow: hidden; height: clamp(300px, 38vw, 460px); background: #000b23; }
+        /* min-height (not a fixed height) so the band keeps its usual size but
+           grows if the copy ever outgrows it, instead of clipping the eyebrow
+           and headline off the top. Flex lets the body fill the band so the
+           copy stays anchored to the bottom exactly as before. */
+        .nrh-photo { position: relative; overflow: hidden; display: flex; min-height: clamp(300px, 38vw, 460px); background: #000b23; }
         .nrh-photo img { object-fit: cover; object-position: 68% center; }
         /* Layered scrim: strong bottom-up fade so the headline sits on dark
            pixels, plus a left-side wash so text stays legible on bright areas. */
@@ -40,9 +44,9 @@ export default function NewsroomHero() {
         }
 
         .nrh-photo-body {
-          position: relative; z-index: 2; height: 100%;
+          position: relative; z-index: 2; flex: 1; width: 100%;
           display: flex; align-items: flex-end;
-          max-width: var(--w-1280); margin: 0 auto; padding: 0 28px clamp(26px,4vw,46px);
+          max-width: var(--w-1280); margin: 0 auto; padding: clamp(28px,4vw,46px) 28px clamp(26px,4vw,46px);
         }
         .nrh-content { max-width: min(660px, 100%); }
 

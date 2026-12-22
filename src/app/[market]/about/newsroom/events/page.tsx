@@ -28,7 +28,7 @@ const pageMetadata: Metadata = {
     url: EVENTS_BASE,
     siteName: siteConfig.name,
     locale: siteConfig.locale,
-    images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: TITLE }],
+    images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: siteConfig.ogImageAlt }],
   },
   twitter: {
     card: 'summary_large_image',

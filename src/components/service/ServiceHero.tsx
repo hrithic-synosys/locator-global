@@ -382,7 +382,7 @@ export default function ServiceHero({ content = sharedFleetTelematics.hero }: { 
           <div className="srv-hero-bg" aria-hidden="true">
             <Image
               src="/services/service-hero.webp"
-              alt=""
+              alt="Truck fleet with the UAE skyline, tracked with LOCATOR fleet telematics"
               fill
               priority
               sizes="100vw"

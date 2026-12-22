@@ -342,10 +342,9 @@ export default function Navbar() {
             onMouseEnter={() => setActiveMenu(null)}
             style={{ position: 'relative', width: 'calc(var(--nav-logo-h) * 3)', height: 'var(--nav-logo-h)', flexShrink: 0 }}
           >
-            <span className="sr-only">Locator</span>
             <Image
               src="/brand/logo-white-worldmark.png"
-              alt=""
+              alt="LOCATOR"
               fill
               sizes="120px"
               style={{ objectFit: 'contain', objectPosition: 'left center', opacity: isPanelOpen ? 0 : 1, transition: 'opacity .24s cubic-bezier(.4,0,.2,1)' }}
@@ -353,7 +352,8 @@ export default function Navbar() {
             />
             <Image
               src="/brand/logo-blue.png"
-              alt=""
+              alt="LOCATOR"
+              aria-hidden="true"
               fill
               sizes="120px"
               style={{ objectFit: 'contain', objectPosition: 'left center', opacity: isPanelOpen ? 1 : 0, transition: 'opacity .24s cubic-bezier(.4,0,.2,1)' }}
@@ -454,7 +454,7 @@ export default function Navbar() {
               </span>
             ) : <Image
               src={country.flag}
-              alt={country.label}
+              alt={`${country.label} flag`}
               width={32}
               height={32}
               className="hn-flag rounded-full hidden sm:block"
@@ -777,7 +777,7 @@ export default function Navbar() {
                 <span className="hn-global-icon"><GlobalMarketIcon /></span>
               ) : <Image
                 src={country.flag}
-                alt={country.label}
+                alt={`${country.label} flag`}
                 width={28}
                 height={28}
                 className="rounded-full border-2 border-white/30"

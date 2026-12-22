@@ -40,11 +40,11 @@ const subheadingStyle: React.CSSProperties = {
 }
 
 const mobileVehicles = [
-  { id: 'bus', src: 'bus.png' },
-  { id: 'truck', src: 'track.png' },
-  { id: 'van', src: 'van.png' },
-  { id: 'car', src: 'car.png' },
-  { id: 'scooter', src: 'bike.png' },
+  { id: 'bus', src: 'bus.png', alt: 'Bus tracked by LOCATOR GPS' },
+  { id: 'truck', src: 'track.png', alt: 'Box truck tracked by LOCATOR GPS' },
+  { id: 'van', src: 'van.png', alt: 'Delivery van tracked by LOCATOR GPS' },
+  { id: 'car', src: 'car.png', alt: 'Car tracked by LOCATOR GPS' },
+  { id: 'scooter', src: 'bike.png', alt: 'Delivery scooter tracked by LOCATOR GPS' },
 ]
 
 function CtaIcon() {
@@ -359,7 +359,8 @@ export default function HeroSection({ market, headlines }: { market: CountryCode
       >
         <Image
           src="/home/hero/sky.png"
-          alt=""
+          alt="Soft haze in the sky above the Dubai skyline"
+          aria-hidden="true"
           width={4034}
           height={2094}
           sizes="(max-width: 640px) 1px, clamp(180px, 28vw, max(420px, min(26vw, 44vh, 640px)))"
@@ -388,7 +389,8 @@ export default function HeroSection({ market, headlines }: { market: CountryCode
       >
         <Image
           src="/home/hero/sky.png"
-          alt=""
+          alt="Soft haze in the sky above the Dubai skyline"
+          aria-hidden="true"
           width={4034}
           height={2094}
           sizes="(max-width: 640px) 1px, clamp(160px, 24vw, max(380px, min(23vw, 39vh, 580px)))"
@@ -474,7 +476,8 @@ export default function HeroSection({ market, headlines }: { market: CountryCode
       <div className="hero-cloud-wrap">
         <Image
           src="/home/hero/cloud.svg"
-          alt="Cloud"
+          alt="Cloud drifting over the Dubai skyline"
+          aria-hidden="true"
           width={1920}
           height={1080}
           style={{ opacity: 0.7, width: 'clamp(180px, 30vw, max(400px, min(26vw, 46vh, 620px)))', height: 'auto' }}
@@ -517,7 +520,7 @@ export default function HeroSection({ market, headlines }: { market: CountryCode
         <div className="hero-mobile-road-surface">
           <Image
             src="/home/road/road-mobile.png"
-            alt=""
+            alt="Curved road where LOCATOR-tracked vehicles drive"
             fill
             sizes="(max-width: 640px) 100vw, 1px"
             className="hero-mobile-road"
@@ -527,14 +530,14 @@ export default function HeroSection({ market, headlines }: { market: CountryCode
           <div key={vehicle.id} className={`hero-mobile-vehicle hero-mobile-${vehicle.id}`}>
             <Image
               src="/home/road/gps-pin.svg"
-              alt=""
+              alt="GPS location pin"
               width={64}
               height={80}
               className="hero-mobile-pin"
             />
             <Image
               src={`/home/road/${vehicle.src}`}
-              alt=""
+              alt={vehicle.alt}
               width={1600}
               height={900}
               sizes="(max-width: 640px) 40vw, 1px"

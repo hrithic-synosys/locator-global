@@ -22,6 +22,7 @@ export const globalTransportationLogistics: IndustryDetailContent = {
     featuresLabel: '',
     features: ['Live GPS vehicle tracking', 'Trip history and route playback', 'Geofence and route-deviation alerts', 'Stop, parking and idle-time reports', 'Multi-vehicle and multi-branch monitoring', 'Journey information for delivery coordination'],
     image: '/industries/transportation-logistics/block-1.webp',
+    imageAlt: 'Delivery van and box truck on a palm-lined city road',
   }],
   sections: [
     {

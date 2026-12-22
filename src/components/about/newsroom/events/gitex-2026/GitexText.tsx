@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/country/CountryLink'
 import type { Para } from './gitex-2026-content'
 
 /* Shared pieces for the GITEX GLOBAL 2026 page sections: paragraph rendering

@@ -31,6 +31,7 @@ export const sharedTrackingDevices: TrackingDevicesContent = {
       "A great platform always needs great hardware. Certified GPS terminals, driver-ID readers, and sensors — supplied, installed, and configured by our own engineers.",
     ],
     image: "/services/tracking-devices-hero-banner.webp",
+    imageAlt: "Connected tracking devices glowing on a digital platform",
     primaryCta: { label: "Request device pricing", href: "/contact" },
     secondaryCta: { label: "Talk to an engineer", href: "/contact" },
   },

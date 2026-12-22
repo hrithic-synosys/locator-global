@@ -9,7 +9,7 @@ export type SmartIotHeroContent = {
 };
 export type SmartIotBlock = {
   id: string; eyebrow: string; title: string; body: string;
-  image: string; imageW: number; imageH: number;
+  image: string; imageAlt: string; imageW: number; imageH: number;
 };
 export type SmartIotFeaturesContent = {
   eyebrow: string; heading: string; description: string;

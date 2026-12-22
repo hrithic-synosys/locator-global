@@ -232,7 +232,7 @@ export default function HardwareJourney({
                     {item.image && (
                       <Image
                         src={item.image}
-                        alt=""
+                        alt={item.imageAlt ?? item.title}
                         fill
                         sizes="(max-width:600px) 90vw, 50vw"
                       />

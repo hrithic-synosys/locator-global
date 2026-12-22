@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { LIVE_UPDATES, NEWS_ITEMS, formatAgo, type LiveUpdate } from './newsroom-data'
+import CountryAnchor from '@/components/country/CountryAnchor'
 
 const EASE = 'cubic-bezier(.22,.61,.36,1)'
 
@@ -407,7 +408,7 @@ export default function NewsroomRail() {
 
             <div className="nrr-notif-stack">
               {slots.map(({ seq, item: u, leaving }) => (
-                <a
+                <CountryAnchor
                   key={seq}
                   href={u.href}
                   className={`nrr-item${leaving ? ' is-leaving' : ''}`}
@@ -415,7 +416,7 @@ export default function NewsroomRail() {
                   aria-hidden={leaving || undefined}
                 >
                   <LiveCardBody u={u} elapsed={elapsed} />
-                </a>
+                </CountryAnchor>
               ))}
             </div>
           </div>
@@ -429,13 +430,13 @@ export default function NewsroomRail() {
               <ul className="nrr-all-list">
                 {LIVE_UPDATES.map((u) => (
                   <li key={u.id}>
-                    <a
+                    <CountryAnchor
                       href={u.href}
                       className="nrr-item"
                       tabIndex={expanded ? undefined : -1}
                     >
                       <LiveCardBody u={u} elapsed={elapsed} titleAs="h3" />
-                    </a>
+                    </CountryAnchor>
                   </li>
                 ))}
               </ul>
@@ -461,20 +462,20 @@ export default function NewsroomRail() {
         {/* <div className="nrr-card">
           <div className="nrr-head">
             <h3>Customer Review Videos</h3>
-            <a className="nrr-viewall" href="#newsroom-feed">View All →</a>
+            <CountryAnchor className="nrr-viewall" href="#newsroom-feed">View All →</CountryAnchor>
           </div>
           <div className="nrr-list">
             {REVIEW_VIDEOS.map((v) => (
-              <a key={v.id} href={v.href} className="nrr-vid">
+              <CountryAnchor key={v.id} href={v.href} className="nrr-vid">
                 <div className="nrr-thumb">
-                  <Image src={v.image} alt="" fill sizes="100px" />
+                  <Image src={v.image} alt={v.alt ?? ''} fill sizes="100px" />
                   <span className="nrr-play"><span>
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5Z" /></svg>
                   </span></span>
                   {v.duration && <span className="nrr-dur">{v.duration}</span>}
                 </div>
                 <p className="nrr-vid-title">{v.title}</p>
-              </a>
+              </CountryAnchor>
             ))}
           </div>
         </div> */}

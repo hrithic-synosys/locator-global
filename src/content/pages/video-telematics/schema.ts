@@ -43,6 +43,7 @@ export type VideoTelematicsContent = {
     heading: string;
     paragraphs: string[];
     image: string;
+    imageAlt: string;
     primaryCta: CtaLink;
     secondaryCta: CtaLink;
   };

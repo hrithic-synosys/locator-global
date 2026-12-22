@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/country/CountryLink'
 import { MEET, MEET_LINKS } from './gitex-2026-content'
 import { GITEX_ASSETS, GITEX_EVENT } from './gitex-2026-data'
 import { ArrowIcon, Bar, KeepDates, Paras } from './GitexText'
