@@ -158,6 +158,11 @@ export default function SoftwareCTA({
             >
               {content.secondaryCta.label}
             </Link>
+            {content.contactCta && (
+              <Link href={content.contactCta.href} className="cta-btn cta-btn-ghost">
+                {content.contactCta.label}
+              </Link>
+            )}
           </div>
 
           {/* Trust row */}

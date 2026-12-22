@@ -29,6 +29,7 @@ const POSTS = [
 ];
 
 // BlogCards adds the market prefix to the links.
-export default function BlogSection() {
-  return <BlogCards posts={POSTS} unavailable={false} />;
+/** @param {{ copy?: { label: string, heading: string } }} props */
+export default function BlogSection({ copy }) {
+  return <BlogCards posts={POSTS} unavailable={false} copy={copy} />;
 }

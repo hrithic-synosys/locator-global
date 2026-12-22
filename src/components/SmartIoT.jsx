@@ -75,6 +75,7 @@ export default function IoTFeaturesSection({
   prefix = "with ",
   subheading = "Real-time visibility for road teams, machines, and business assets.",
   features = DEFAULT_FEATURES,
+  descriptions = {},
 }) {
   const sectionRef = useRef(null);
   const [active, setActive] = useState(false);
@@ -121,7 +122,7 @@ export default function IoTFeaturesSection({
       {/* ── FEATURE CARDS ── */}
       <div className="iot__grid-cards">
         {features.map((feature, i) => (
-          <FeatureCard key={feature.id} feature={feature} delay={i * 0.15} />
+          <FeatureCard key={feature.id} feature={{ ...feature, description: descriptions[feature.id] ?? feature.description }} delay={i * 0.15} />
         ))}
       </div>
 

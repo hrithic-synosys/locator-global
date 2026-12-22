@@ -1,4 +1,4 @@
-import type { ContentOverride, CtaContent, CtaLink } from "../../page-schema";
+import type { BlogFeedContent, ContentOverride, CtaContent, CtaLink } from "../../page-schema";
 export const fleetSections = [
   "hero",
   "benefits",
@@ -90,5 +90,6 @@ export type FleetContent = {
     categories: Array<{ id: string; label: string }>;
   } & Ordered<{ cat: string; q: string; a: string }>;
   finalCta: CtaContent;
+  blogs?: BlogFeedContent;
 };
 export type FleetOverride = ContentOverride<FleetContent>;

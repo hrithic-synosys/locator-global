@@ -17,6 +17,7 @@ export type CtaContent = {
   paragraphs: string[];
   primaryCta: CtaLink;
   secondaryCta: CtaLink;
+  contactCta?: CtaLink;
   trustItems: string[];
 };
 export type ContentCard = {

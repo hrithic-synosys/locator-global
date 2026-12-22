@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { siteConfig } from '@/config/site'
 import { SKIP_HOST_ATTR } from '@/lib/skip-scroll'
 import SupportChat from './SupportChat'
+import { saOffice } from '@/content/pages/contact/global'
 
 // ── Floating contact dock ────────────────────────────────────────────────────
 //
@@ -84,6 +85,7 @@ export default function ContactDock() {
   // chat launcher now sits in.
   const [shifted, setShifted] = useState(false)
   const pathname = usePathname()
+  const showSaudiPhone = pathname === '/sa/service/fleet-telematics' || pathname === '/sa/service/video-telematics'
 
   // ── Sharing the corner with the Skip control ────────────────────────────────
   // The pinned showcase rows each carry a Skip button, absolutely positioned
@@ -149,7 +151,11 @@ export default function ContactDock() {
   return (
     <>
       <div className={`cdock${state}`}>
-        {ACTIONS.map((a, i) => (
+        {ACTIONS.map((action, i) => {
+          const a = showSaudiPhone && action.id === 'call'
+            ? { ...action, href: saOffice.phoneHref, label: `Call ${saOffice.phone}` }
+            : action
+          return (
           <a
             key={a.id}
             href={a.href}
@@ -174,7 +180,8 @@ export default function ContactDock() {
             </span>
             <span className="cdock__icon">{a.icon}</span>
           </a>
-        ))}
+          )
+        })}
       </div>
 
       {/* Opposite corner. Its own fixed root rather than a third item in the stack

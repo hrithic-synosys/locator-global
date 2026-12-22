@@ -2,6 +2,8 @@
 // Only the interactive <Navbar> (its own 'use client' boundary) ships JS.
 import Image from 'next/image'
 import Link from '@/components/country/CountryLink'
+import type { CountryCode } from '@/config/countries'
+import type { saHome } from '@/content/pages/home/sa'
 import Navbar from './Navbar'
 
 // The hero is full-bleed, so nothing here was ever "squeezed into a container" — the
@@ -83,10 +85,16 @@ const heroHeadlines = [
   },
 ]
 
-export default function HeroSection() {
+export default function HeroSection({ market, headlines }: { market: CountryCode; headlines?: typeof saHome.hero }) {
+  const isSaudi = market === 'sa'
+  const slides = headlines?.map(({ before, emphasis, after, sub }) => ({
+    heading: <>{before}<span style={{ fontWeight: 600 }}>{emphasis}</span>{after}</>,
+    sub,
+  })) ?? heroHeadlines
+
   return (
     <section
-      className="hero-section-wrapper"
+      className={isSaudi ? 'hero-section-wrapper hero-section-sa' : 'hero-section-wrapper'}
       style={{
         position: 'relative',
         width: '100%',
@@ -419,7 +427,7 @@ export default function HeroSection() {
 
       {/* ─────────── FOREGROUND CONTENT (unchanged) ─────────── */}
 
-      {/* Dubai Skyline */}
+      {/* Market skyline */}
       <div
         className="hero-building-wrap"
         style={{
@@ -448,11 +456,11 @@ export default function HeroSection() {
         }}
       >
         <Image
-          src="/home/hero/building.png"
-          alt="Dubai skyline with the Burj Khalifa"
-          width={3055}
-          height={1443}
-          sizes="(max-width: 640px) 190vw, (max-width: 1024px) 72vw, min(98vw, max(590px, min(52vw, calc(119vh - 512px), 1100px)))"
+          src={isSaudi ? '/home/hero/Riyadh-Skyline.png' : '/home/hero/building.png'}
+          alt={isSaudi ? 'Riyadh skyline' : 'Dubai Skyline'}
+          width={isSaudi ? 2400 : 3055}
+          height={isSaudi ? 1008 : 1443}
+          sizes={`(max-width: 640px) ${isSaudi ? 'min(142vw, 74svh)' : '190vw'}, (max-width: 1024px) 72vw, min(98vw, max(590px, min(52vw, calc(119vh - 512px), 1100px)))`}
           fetchPriority="high"
           style={{
             width: '100%',
@@ -488,7 +496,7 @@ export default function HeroSection() {
           override previously had to fight with !important. */}
       <div className="hero-headline-wrap">
         <div className="hero-headline-stack">
-          {heroHeadlines.map((item, i) => (
+          {slides.map((item, i) => (
             <div
               key={i}
               className={`hero-headline-slide hero-headline-slide-${i + 1}`}

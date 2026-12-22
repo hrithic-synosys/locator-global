@@ -12,6 +12,18 @@ type Office = {
   badge?: string
 }
 
+export const saOffice: Office = {
+  id: 'riyadh',
+  city: 'Riyadh',
+  country: 'Saudi Arabia',
+  region: 'Kingdom of Saudi Arabia',
+  flag: '/flags/saudi-arabia.svg',
+  image: '/contact/riyadh-office.webp',
+  address: 'Riyadh, Saudi Arabia',
+  phone: '+966 50 238 8438',
+  phoneHref: 'tel:+966502388438',
+}
+
 // City-level placeholders can be replaced with verified street addresses.
 export const globalOffices: Office[] = [
   // {
@@ -27,18 +39,7 @@ export const globalOffices: Office[] = [
   //   phoneHref: 'tel:+97143547766',
   //   badge: 'Head Office',
   // },
-  {
-    id: 'riyadh',
-    city: 'Riyadh',
-    country: 'Saudi Arabia',
-    region: 'Kingdom of Saudi Arabia',
-    flag: '/flags/saudi-arabia.svg',
-    image: '/contact/riyadh-office.webp',
-    imageAlt: 'Riyadh skyline at dusk with the Kingdom Centre tower',
-    address: 'Riyadh, Saudi Arabia',
-    phone: '+966 50 238 8438',
-    phoneHref: 'tel:+966502388438',
-  },
+  saOffice,
   {
     id: 'muscat',
     city: 'Muscat',

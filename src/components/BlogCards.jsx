@@ -4,7 +4,7 @@ import { useCountryPath } from '@/components/country/CountryProvider';
 
 import { useEffect, useRef, useState } from "react";
 
-export default function BlogCards({ posts, unavailable }) {
+export default function BlogCards({ posts, unavailable, copy }) {
   const countryPath = useCountryPath();
   const sectionRef = useRef(null);
   const [visible, setVisible] = useState(false);
@@ -37,12 +37,11 @@ export default function BlogCards({ posts, unavailable }) {
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
               <path d="M7 1C4.79 1 3 2.79 3 5c0 3.19 4 8 4 8s4-4.81 4-8c0-2.21-1.79-4-4-4zm0 5.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z" fill="#1360ee"/>
             </svg>
-            Latest Articles
+            {copy?.label ?? "Latest Articles"}
           </div>
 
           <h2 className="bs__h2">
-            From Our Blog&thinsp;
-            <em className="bs__h2-em">Latest Feed</em>
+            {copy?.heading ?? <>From Our Blog&thinsp;<em className="bs__h2-em">Latest Feed</em></>}
           </h2>
 
           <p className="bs__desc">
