@@ -5,7 +5,7 @@ type Office = {
   region: string
   flag: string
   image: string
-  imageAlt: string
+  imageAlt?: string
   address: string
   phone: string
   phoneHref: string
