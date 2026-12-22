@@ -36,7 +36,8 @@ const SLIDES = [
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-export default function FeatureSlider() {
+/** @param {{ copy?: { heading: string, subheading: string, body: string } }} props */
+export default function FeatureSlider({ copy }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const isAnimRef    = useRef(false);
   const activeIdxRef = useRef(0);
@@ -147,11 +148,10 @@ export default function FeatureSlider() {
             {slide.eyebrow}
           </div>
           <h2 style={{ fontSize:'var(--t-h2)', fontWeight:800, lineHeight:1.2, color:'#484b4c', margin:'0 0 var(--sc-16)', maxWidth:'100%', width:'100%' }}>
-            Run Your Road Team Smarter<br/>
-            <span style={{ fontWeight:700 }}>Empowering field teams,</span>
+            {copy?.heading ?? <>Run Your Road Team Smarter<br/><span style={{ fontWeight:700 }}>Empowering field teams,</span></>}
           </h2>
           <p style={{ fontSize:'var(--t-lead)', color:'#8090bc', lineHeight:1.7, margin:'0 0 var(--sc-28)', maxWidth:'100%' }}>
-            Manage, track, and optimize your field workforce in real time<span style={{ color:'#9ca3af' }}> fleets</span>
+            {copy?.subheading ?? <>Manage, track, and optimize your field workforce in real time<span style={{ color:'#9ca3af' }}> fleets</span></>}
           </p>
 
           {/* Carousel card */}
@@ -176,7 +176,7 @@ export default function FeatureSlider() {
                     paged. em-based, so it tracks the type rather than pinning a pixel
                     height that only holds at one width. */}
                 <p style={{ fontSize:'var(--sc-14-5)', color:'#8090bc', lineHeight:1.78, margin:0, minHeight:'calc(3 * 1.78em)' }}>
-                  {slide.cardDesc}
+                  {slide.id === 'task' ? copy?.body ?? slide.cardDesc : slide.cardDesc}
                 </p>
               </div>
 

@@ -30,7 +30,7 @@ function load(filename) {
 const { countries, countryCodes, isCountryCode, resolveCountry } = load('src/config/countries.ts');
 const { countryPath, stripCountry, switchCountryPath } = load('src/lib/country/paths.ts');
 
-// The Global-only launch switches the country markets off (countries.ts) and
+// The launch configuration switches some country markets off (countries.ts) and
 // indexes Global (indexing.ts); it is tested at the end of this file. The market
 // machinery tests run in the state they were written for: every market switched
 // on and nothing indexed yet. Both settings are restored afterwards.
@@ -276,11 +276,11 @@ test('Global regulatory metadata and sitemap use the new canonical while readine
   } finally { indexing.global = old; testProcess.env.SITE_ENV = 'development'; }
 });
 
-test('Global-only launch: only Global is public and indexed; country URLs redirect temporarily to Global', async () => {
+test('Global and Saudi Arabia are public; disabled market URLs redirect temporarily to Global', async () => {
   const { proxy } = load('src/proxy.ts');
   const { NextRequest } = nodeRequire('next/server');
   const { indexing, canIndex, hasIndexableMarkets } = load('src/config/indexing.ts');
-  assert.deepEqual([...countryCodes.filter(code => countries[code].enabled)], ['global']);
+  assert.deepEqual([...countryCodes.filter(code => countries[code].enabled)], ['global', 'sa']);
   assert.equal(indexing.global.ready, true);
   for (const code of ['sa', 'qa', 'kw', 'om']) assert.equal(indexing[code].ready, false);
   const redirect = route => {
@@ -290,10 +290,14 @@ test('Global-only launch: only Global is public and indexed; country URLs redire
     return response.headers.get('location');
   };
   assert.equal(redirect('/qa/contact?campaign=one'), 'https://locatorglobal.com/contact?campaign=one');
-  assert.equal(redirect('/sa'), 'https://locatorglobal.com/');
+  for (const route of ['/sa', '/sa/about/newsroom/blog/some-article']) {
+    const response = proxy(new NextRequest(`https://locatorglobal.com${route}`));
+    assert.equal(response.status, 200, route);
+    assert.equal(response.headers.get('x-middleware-rewrite'), null);
+  }
   assert.equal(redirect('/kw/'), 'https://locatorglobal.com/');
   assert.equal(redirect('/om/service/fleet-telematics'), 'https://locatorglobal.com/service/fleet-telematics');
-  assert.equal(redirect('/sa/about/newsroom/blog/some-article'), 'https://locatorglobal.com/about/newsroom/blog');
+  assert.equal(redirect('/om/about/newsroom/blog/some-article'), 'https://locatorglobal.com/about/newsroom/blog');
   assert.equal(redirect('/qa/about/newsroom/events?page=2'), 'https://locatorglobal.com/about/newsroom/events');
   assert.equal(redirect('/kw/regulatory'), 'https://locatorglobal.com/gps-tracking-regulatory-compliance');
   assert.equal(redirect('/om/shahin'), 'https://locatorglobal.com/gps-tracking-regulatory-compliance');

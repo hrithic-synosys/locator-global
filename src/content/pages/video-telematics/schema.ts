@@ -62,6 +62,7 @@ export type VideoTelematicsContent = {
     secondaryParagraphs: string[];
     image: string;
     imageAlt: string;
+    cta?: CtaLink;
   };
   journeySteps: CardSection & { cta: CtaLink };
   industries: CardSection & { eyebrow: string };

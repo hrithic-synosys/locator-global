@@ -196,7 +196,7 @@ const SceneComponents = [Scene1Icons, Scene4Pricing];
 // Sizes here are the --sc-* step scale from globals.css rather than flat pixels:
 // each resolves to exactly the number it replaces up to ~1550px and grows past it,
 // so the card scales with the column instead of staying 14px wide-screen text.
-function FeatureCard({ icon, title, desc, href }) {
+function FeatureCard({ icon, title, desc, href, fullDescription }) {
   // Collapsed by default (2-line clamp, same look as before) — on a row with no
   // service page behind it a click reveals the rest of the sentence instead of
   // leaving it cut off behind the "…". Rows that DO have one (href) skip the
@@ -224,7 +224,7 @@ function FeatureCard({ icon, title, desc, href }) {
           color: '#8090bc',
           lineHeight: 1.5,
           margin: 0,
-          ...(isLink || !expanded ? {
+          ...(!fullDescription && (isLink || !expanded) ? {
             display: '-webkit-box',
             WebkitLineClamp: 2,
             WebkitBoxOrient: 'vertical',
@@ -268,7 +268,8 @@ function FeatureCard({ icon, title, desc, href }) {
   );
 }
 
-export default function ScrollShowcase() {
+/** @param {{ copy?: { headline: string, body: string, descriptions: Record<string, string> }[] }} props */
+export default function ScrollShowcase({ copy }) {
   const rowRefs   = useRef([]);
   const innerRefs = useRef([]);
 
@@ -316,6 +317,7 @@ export default function ScrollShowcase() {
   return (
     <section style={{ background: '#f5f7fa', width: '100%', position: 'relative', zIndex: 210 }}>
       {textSections.map((s, i) => {
+        const sectionCopy = copy?.[i];
         const SceneComponent = SceneComponents[i];
         // Zigzag on desktop: even index (0) → text left, animation right
         //                     odd index  (1) → animation left, text right
@@ -354,7 +356,7 @@ export default function ScrollShowcase() {
               margin: '0 0 var(--sc-16)',
               maxWidth: '100%',
             }}>
-              {s.headline}
+              {sectionCopy?.headline ?? s.headline}
             </h2>
             <p style={{
               fontSize: 'var(--t-lead)',
@@ -365,7 +367,7 @@ export default function ScrollShowcase() {
                  flat 560px that would hold ~46 characters at 15px and ~33 at 21px. */
               maxWidth: 'max(560px, min(35vw, 760px))',
             }}>
-              {s.body}
+              {sectionCopy?.body ?? s.body}
             </p>
 
             {s.subHeadline && (
@@ -388,7 +390,14 @@ export default function ScrollShowcase() {
                 gap: 'var(--sc-13)',
               }}>
                 {s.features.map((f) => (
-                  <FeatureCard key={f.title} icon={f.icon} title={f.title} desc={f.desc} href={s.href} />
+                  <FeatureCard
+                    key={f.title}
+                    icon={f.icon}
+                    title={f.title}
+                    desc={sectionCopy?.descriptions[f.title] ?? f.desc}
+                    href={s.href}
+                    fullDescription={Boolean(sectionCopy)}
+                  />
                 ))}
               </div>
             )}

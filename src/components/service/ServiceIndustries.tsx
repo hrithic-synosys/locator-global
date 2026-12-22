@@ -154,7 +154,7 @@ export default function ServiceIndustries({ content = sharedFleetTelematics.indu
 
   useEffect(() => {
     const wrap = wrapRef.current
-    if (!wrap) return
+    if (!wrap || N < 2) return
     lastYRef.current = window.scrollY
 
     // Enable scroll snapping only while this section is mounted. Combined with
@@ -375,8 +375,8 @@ export default function ServiceIndustries({ content = sharedFleetTelematics.indu
 
         {/* Sticky panel fills the viewport while the anchors scroll past */}
         <div className={`ind-panel${content.heading ? ' ind-has-intro' : ''}${market === 'global' ? ' ind-global' : ''}`} style={{
-          position: 'sticky', top: 0,
-          height: '100vh',
+          position: N > 1 ? 'sticky' : 'relative', top: 0,
+          height: N > 1 ? '100vh' : undefined,
           overflow: 'hidden',
           background: 'linear-gradient(180deg, #ffffff 0%, #f5f8fd 26%, #eef4fc 60%, #f6f9fd 84%, #ffffff 100%)',
           display: 'flex',
@@ -538,15 +538,15 @@ export default function ServiceIndustries({ content = sharedFleetTelematics.indu
           </div>
 
           {/* Skip — jump past the pinned section (direction-aware) */}
-          <button className="ind-skip" onClick={handleSkip} aria-label={dirDown ? 'Skip to next section' : 'Skip to previous section'}>
+          {N > 1 && <button className="ind-skip" onClick={handleSkip} aria-label={dirDown ? 'Skip to next section' : 'Skip to previous section'}>
             Skip section
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <polyline points={dirDown ? '6 9 12 15 18 9' : '6 15 12 9 18 15'} />
             </svg>
-          </button>
+          </button>}
 
           {/* Slim neutral scroll progress (theme grey → blue fill, not a rainbow bar) */}
-          <div style={{ height: '3px', flexShrink: 0, background: 'rgba(15,23,42,.06)' }}>
+          {N > 1 && <div style={{ height: '3px', flexShrink: 0, background: 'rgba(15,23,42,.06)' }}>
             <div
               ref={fillRef}
               style={{
@@ -556,17 +556,17 @@ export default function ServiceIndustries({ content = sharedFleetTelematics.indu
                 transform: 'scaleX(0)',
               }}
             />
-          </div>
+          </div>}
 
         </div>
 
         {/* Snap anchors (behind the panel): one per industry, pulled up under it
             so each defines a full-viewport scroll stop. */}
-        <div className="ind-anchors" aria-hidden="true">
+        {N > 1 && <div className="ind-anchors" aria-hidden="true">
           {INDUSTRIES.map((_, i) => (
             <div key={i} className="ind-anchor" />
           ))}
-        </div>
+        </div>}
       </section>
 {content.cta && <div style={{textAlign:'center',padding:'24px 28px 64px'}}><Link href={content.cta.href} className="srv-btn srv-btn-primary">{content.cta.label}</Link></div>}
     </>

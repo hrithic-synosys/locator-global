@@ -1,5 +1,6 @@
 import ContentIcon from "@/components/common/ContentIcon";
 import Image from "next/image";
+import Link from "@/components/country/CountryLink";
 
 import { sharedVideoTelematics } from "@/content/pages/video-telematics/shared";
 import type { VideoTelematicsContent } from "@/content/pages/video-telematics/schema";
@@ -34,6 +35,8 @@ export default function VideoTelematicsShowcase({
         .vts-fcard-body { min-width: 0; }
         .vts-fcard-title { display: block; font-size: var(--f-13); font-weight: 700; color: #1d1d1f; line-height: 1.3; }
         .vts-fcard-desc { margin: 6px 0 0; font-size: var(--f-12-5); line-height: 1.55; color: #6e6e73; }
+        .vts-demo-link { display: inline-flex; margin-top: 24px; padding: 12px 21px; border-radius: 999px; background: #1360ee; color: #fff; font-weight: 700; }
+        .vts-demo-link:hover { background: #0d4fd4; }
         .vts-browser {
           border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0;
           box-shadow: 0 30px 60px -24px rgba(20,40,90,.3);
@@ -144,6 +147,11 @@ export default function VideoTelematicsShowcase({
                 </div>
               ))}
             </div>
+            {content.cta && (
+              <Link href={content.cta.href} className="vts-demo-link">
+                {content.cta.label}
+              </Link>
+            )}
           </div>
 
           <div data-reveal="right">

@@ -279,17 +279,14 @@ function AnimatedNumber({ value, active, delay = 0, duration = 1600 }) {
   const [display, setDisplay] = useState(() =>
     info ? startValue.toLocaleString("en-US") : String(value)
   );
-  const startedRef = useRef(false);
-
   useEffect(() => {
-    if (!active || !info || startedRef.current) return;
+    if (!active || !info) return;
 
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    startedRef.current = true;
     let rafId;
     let timeoutId;
     let startTs = null;
@@ -1847,7 +1844,7 @@ export default function AnimatedGlobeHero({
           ====================================================================== */}
       {showStats && (
         // Remounts the cards on each entry, restarting both their CSS entrance
-        // and the count-up (which otherwise latches via startedRef).
+        // and the count-up.
         <div className="globe-hero__stats" key={`stats-${runId}`}>
           {stats.map((stat, i) => (
             <div
