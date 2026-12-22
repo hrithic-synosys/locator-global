@@ -3,6 +3,8 @@ import type { VideoTelematicsOverride } from "./schema";
 const title = "Video Telematics & AI Dashcams in Saudi Arabia | LOCATOR";
 const description = "AI dash cameras and MDVR systems for fleets in Saudi Arabia. Monitor drivers, review footage and cut incident costs with LOCATOR video telematics. Book a demo.";
 
+// Approved Saudi Arabia copy (LOCATOR Saudi Arabia Video Telematics content, 19 Dec 2026).
+// Anything not set here (images, behaviour titles, buttons) comes from shared.ts.
 export const saVideoTelematics = {
   seo: {
     title,
@@ -27,60 +29,85 @@ export const saVideoTelematics = {
   sectionOrder: ["hero", "description", "driverAlerts", "showcase", "industries", "blogs", "faq", "finalCta"],
   enabled: { video: false },
   hero: {
-    heading: "AI-Powered Fleet Dash Cameras & MDVR Safety Systems in Saudi Arabia",
+    label: "Video Telematics",
+    heading: "AI-Powered Fleet Dash Cameras & MDVR Safety Systems",
     paragraphs: ["Real-time driver monitoring, cargo surveillance and multi-camera recording for trucks, taxis, buses and commercial fleets across Saudi Arabia."],
-    primaryCta: { label: "Get a Free Quote" },
-    secondaryCta: { label: "Get a Demo" },
+    primaryCta: { label: "Get a free quote" },
+    secondaryCta: { label: "Get a demo" },
   },
   description: {
     paragraphs: [
-      "LOCATOR supplies AI dash cams, multi-camera systems and MDVRs that improve safety, driver monitoring and vehicle security for fleets operating in the Kingdom.",
-      "They give you visibility into drivers, road activity and cargo areas across transport, logistics and delivery businesses, on city routes and long intercity runs alike.",
+      "LOCATOR provides advanced Dashboard Cameras, Multi-Camera Dash Cams and MDVR Recording Systems (Mobile Digital Video Recorders) designed specifically for fleet safety, cargo protection and commercial vehicle monitoring.",
+      "These systems help Saudi businesses monitor vehicles on the road, drivers en route, cargo areas, loading operations and parking yards or vehicle depots, offering full visibility for logistics companies, transport fleets, trucks, taxis, buses and delivery vehicles.",
     ],
-    emphasis: ["AI dash cams", "multi-camera systems and MDVRs"],
+    emphasis: ["Dashboard Cameras", "Multi-Camera Dash Cams", "MDVR Recording Systems (Mobile Digital Video Recorders)"],
   },
+  // Detected behaviour carousel: titles and photos come from shared.ts; each slide's
+  // caption falls back to "AI Detection · <behaviour>".
   driverAlerts: {
-    paragraphs: ["The AI cameras watch for risky driving as it happens and alert the driver in the cab, so habits are corrected on the road rather than discussed weeks later."],
-    detectionLabel: "Detected behaviour",
-    items: {
-      yawning: { title: "Frequent yawning" },
-      seatbelt: { title: "Not wearing a seatbelt" },
-      smoking: { title: "Smoking in the cabin" },
-      nodding: { title: "Nodding off" },
-      "droopy-eyes": { title: "Droopy eyes" },
-      talking: { title: "Talking and distraction" },
-      phoneUse: { title: "Texting on a phone" },
-      "looking-away": { title: "Looking away" },
-    },
+    heading: "Prevent Road Incidents with ",
+    accent: "AI-Powered Dashcam Alerts",
+    paragraphs: [],
   },
   showcase: {
-    paragraphs: ["Video insights help Saudi fleet managers monitor drivers, road conditions and vehicles. Use what you see to improve awareness, review incidents properly and make operational decisions on evidence."],
-    secondaryParagraphs: ["Camera systems paired with fleet monitoring, so footage and driver behaviour sit alongside the trip data they belong to."],
-    cta: { label: "Book a Live Demo", href: "/get-a-free-demo" },
+    eyebrow: "Video Telematics",
+    heading: "Enhance Fleet Visibility with Video Telematics",
+    paragraphs: ["Live HD video insights to monitor drivers, road conditions and on-road operations with ease."],
+    subheading: "AI-Powered Fleet Dash Cameras & MDVR Safety",
+    secondaryParagraphs: ["Real-time driver monitoring, cargo surveillance and multi-camera recording for trucks, taxis, buses and commercial fleets."],
     items: {
-      liveVideo: { description: "Live feeds and stored recordings for reviewing driving conditions and vehicle activity." },
-      collisionPrevention: { description: "Driver alerts and video evidence help identify risky driving and support safer habits." },
-      driverMonitoring: { description: "AI camera features flag fatigue and distraction, supporting driver coaching and fleet management." },
-      cargoProtection: { description: "Footage helps review accidents, damage and disputes, reducing operational risk and the costs that follow." },
+      liveVideo: {
+        title: "Live HD Video",
+        description: "Stream real-time HD road and driver footage to improve driver behaviour, retrieve video on demand and enforce safer driving across your fleet.",
+      },
+      collisionPrevention: {
+        title: "Collision Prevention",
+        description: "Analyse incidents with video evidence and deploy AI audible alerts to warn drivers instantly, reducing future collision risks.",
+      },
+      driverMonitoring: {
+        title: "Operational Efficiency",
+        description: "AI driver monitoring detects drowsiness and distraction (yawning, eye closure, phone use, looking away), helping managers take proactive safety actions.",
+      },
+      cargoProtection: {
+        title: "Cost Savings",
+        description: "Cut costs from accidents, insurance claims, vehicle damage and fraud disputes with undeniable recorded proof that protects your business.",
+      },
     },
   },
   industries: {
-    heading: "Smarter Video Telematics for Different Industries",
+    heading: "Revolutionizing Industries with AI Camera & Video Telematics",
+    paragraphs: [],
     items: {
-      transport: { description: "Monitor commercial vehicles and road activity on Saudi routes, with video evidence for incident and cargo reviews." },
-      warehouse: { description: "Monitor compatible vehicles and equipment inside warehouses and distribution centres to improve visibility and support investigations." },
-      school: { title: "School Transportation", description: "Driver monitoring and camera footage to improve awareness and safety on school transport routes." },
-      waste: { description: "Review recorded footage to investigate complaints, assess incidents and support service accountability with municipalities." },
-      fieldServices: { description: "Video telematics for service vehicles, helping you review vehicle activity, incidents and service events." },
+      transport: {
+        title: "Transportation & Logistics",
+        description: "Prevent cargo loss with AI theft detection and HD video proof, speeding claims, reducing fraud disputes and improving fleet safety across deliveries and loading hubs.",
+      },
+      warehouse: {
+        title: "Warehouse",
+        description: "Enable 24/7 AI video monitoring for forklifts and machines, preventing equipment damage, boosting operator accountability and strengthening warehouse incident reporting.",
+      },
+      school: {
+        title: "School Districts",
+        description: "Protect students and drivers with AI behaviour monitoring and stop-arm violation evidence, improving road safety, driver training and regulatory enforcement.",
+      },
+      waste: {
+        title: "Waste Management",
+        description: "Resolve complaints faster using real-time HD video and portal retrieval, improving driver coaching, service quality and customer issue resolution.",
+      },
+      fieldServices: {
+        title: "Field Services & Recovery",
+        description: "Provide premium safety assurance with AI-protected video telematics for high-value vehicle transport, validating service completion and adding customer trust through recorded proof.",
+      },
     },
   },
   blogs: {
     eyebrow: "Fleet Intelligence",
-    heading: "Insights from the Road",
-    paragraphs: ["Articles on fleet safety, video telematics and running vehicles across the Gulf."],
-    allArticlesLabel: "All Articles",
+    heading: "Insights from the road",
+    paragraphs: [],
+    allArticlesLabel: "All articles",
   },
   faq: {
+    heading: "Frequently Asked Questions",
     items: {
       "question-01": {
         q: "What is ADAS and DMS?",
@@ -145,11 +172,10 @@ export const saVideoTelematics = {
     },
   },
   finalCta: {
-    heading: "Put Your Whole Fleet on One Platform",
-    accent: "",
-    paragraphs: ["LOCATOR video telematics improves safety, driver monitoring and day-to-day visibility. Talk to the team and we will match the right cameras and monitoring setup to your fleet in Saudi Arabia."],
-    primaryCta: { label: "Get a Quote" },
-    secondaryCta: { label: "Contact our team", href: "/contact" },
+    eyebrow: "",
+    heading: "Put your whole fleet on ",
+    accent: "one platform.",
+    paragraphs: [],
     trustItems: [],
   },
 } satisfies VideoTelematicsOverride;
