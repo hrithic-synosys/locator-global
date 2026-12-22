@@ -13,10 +13,10 @@ const { resolveMarketContent } = l.load(
 );
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
-test("all four countries retain the complete pre-migration content and never inherit Global or Qatar draft copy", () => {
+test("countries without approved video overrides retain the pre-migration content", () => {
   const legacy = require("./fixtures/video-telematics-legacy.json");
   legacy.showcase.items.cargoProtection.icon = "cost"; // Original dollar-sign SVG.
-  for (const market of ["qa", "sa", "kw", "om"]) {
+  for (const market of ["qa", "kw", "om"]) {
     const copy = plain(getVideoTelematicsContent(market));
     const { finalCta, ...page } = copy;
     assert.deepEqual(page, legacy);
@@ -24,6 +24,15 @@ test("all four countries retain the complete pre-migration content and never inh
     assert.equal(finalCta.trustItems.length, 3);
     assert.ok(!JSON.stringify(copy).includes("Your approved"));
   }
+});
+test("Saudi video copy includes all behaviours, industries, FAQs and the showcase demo link", () => {
+  const copy = getVideoTelematicsContent("sa");
+  assert.equal(copy.seo.title, "Video Telematics & AI Dashcams in Saudi Arabia | LOCATOR");
+  assert.equal(copy.driverAlerts.order.length, 8);
+  assert.equal(copy.industries.order.length, 5);
+  assert.equal(copy.faq.order.length, 15);
+  assert.equal(copy.showcase.cta.label, "Book a Live Demo");
+  assert.equal(copy.finalCta.secondaryCta.href, "/contact");
 });
 
 test("Global implements all PDF sections, counts, exact copy and market metadata", async () => {

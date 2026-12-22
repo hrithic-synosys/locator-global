@@ -120,8 +120,12 @@ const INPUT_BASE: React.CSSProperties = {
 
 const initialState: QuickMessageFormState = { success: false };
 
-export default function Footer({ quickContactCopy }: { quickContactCopy?: typeof saHome.quickContact }) {
-  const ContactHeading = quickContactCopy ? "h2" : "h3";
+export default function Footer({ quickContactCopy, quickContactHeading, phone }: {
+  quickContactCopy?: typeof saHome.quickContact;
+  quickContactHeading?: "h2" | "h3";
+  phone?: { phone: string; phoneHref: string };
+}) {
+  const ContactHeading = quickContactHeading ?? (quickContactCopy ? "h2" : "h3");
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -580,7 +584,7 @@ export default function Footer({ quickContactCopy }: { quickContactCopy?: typeof
                   Locator, City Tower 2, Sheikh Zayed Road, Dubai, UAE
                 </span>
               </div>
-              <a href="tel:+971508746688" className="footer-phone">
+              <a href={phone?.phoneHref ?? "tel:+971508746688"} className="footer-phone">
                 <svg
                   width="12"
                   height="12"
@@ -594,7 +598,7 @@ export default function Footer({ quickContactCopy }: { quickContactCopy?: typeof
                 >
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.73 12 19.79 19.79 0 0 1 1.67 3.43 2 2 0 0 1 3.66 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8 8.09a16 16 0 0 0 5.91 5.91l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
-                050 874 66 88
+                {phone?.phone ?? "050 874 66 88"}
               </a>
             </div>
 

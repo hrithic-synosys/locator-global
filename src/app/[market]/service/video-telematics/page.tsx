@@ -16,6 +16,8 @@ import Footer from "@/components/layouts/Footer";
 import { getVideoTelematicsContent } from "@/content/pages/video-telematics/resolve";
 import VideoTelematicsContentCards from "@/components/service/video-telematics/VideoTelematicsContentCards";
 import VideoTelematicsJourney from "@/components/service/video-telematics/VideoTelematicsJourney";
+import { saHome } from "@/content/pages/home/sa";
+import { saOffice } from "@/content/pages/contact/global";
 
 export default async function VideoTelematicsPage({
   params,
@@ -51,7 +53,7 @@ export default async function VideoTelematicsPage({
     blogs: (
       <SoftwareBlog
         market={market}
-        tag={["Fleet Tracking", "GPS Tracking"]}
+        tag={market === "sa" ? undefined : ["Fleet Tracking", "GPS Tracking"]}
         content={content.blogs}
       />
     ),
@@ -65,7 +67,11 @@ export default async function VideoTelematicsPage({
         .map((id) => (
           <Fragment key={id}>{sections[id]}</Fragment>
         ))}
-      <Footer />
+      <Footer
+        quickContactCopy={market === "sa" ? saHome.quickContact : undefined}
+        quickContactHeading="h3"
+        phone={market === "sa" ? saOffice : undefined}
+      />
     </main>
   );
 }

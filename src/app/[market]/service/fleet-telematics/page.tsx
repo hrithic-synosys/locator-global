@@ -17,6 +17,8 @@ import SoftwareBlog from '@/components/software/SoftwareBlog'
 import SoftwareCTA from '@/components/software/SoftwareCTA'
 import ScrollReveal from '@/components/software/ScrollReveal'
 import Footer from '@/components/layouts/Footer'
+import { saHome } from '@/content/pages/home/sa'
+import { saOffice } from '@/content/pages/contact/global'
 
 const ServiceFAQ = dynamic(() => import('@/components/service/ServiceFAQ'))
 
@@ -33,7 +35,7 @@ export default async function FleetTelematicsPage({ params }: { params: Promise<
     videoPlayer: <ServiceVideo {...content.videoPlayer} />,
     whyChoose: <ServiceWhyChoose content={content.whyChoose} />,
     videoTelematics: <DashcamShowcase content={content.videoTelematics} />,
-    blogs: <SoftwareBlog market={market} tag={['Fleet Tracking', 'Fleet Management']} />,
+    blogs: <SoftwareBlog market={market} tag={content.blogs ? undefined : ['Fleet Tracking', 'Fleet Management']} content={content.blogs} />,
     faq: <ServiceFAQ content={content.faq} />,
     finalCta: <SoftwareCTA content={content.finalCta} />,
   };
@@ -41,7 +43,11 @@ export default async function FleetTelematicsPage({ params }: { params: Promise<
     <main style={{ background: '#ffffff', minHeight: '100vh' }}>
       <ScrollReveal />
       {content.sectionOrder.filter(id => content.enabled[id]).map(id => <Fragment key={id}>{sections[id]}</Fragment>)}
-      <Footer />
+      <Footer
+        quickContactCopy={market === 'sa' ? saHome.quickContact : undefined}
+        quickContactHeading="h3"
+        phone={market === 'sa' ? saOffice : undefined}
+      />
     </main>
   )
 }

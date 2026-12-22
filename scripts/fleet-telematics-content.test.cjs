@@ -7,13 +7,24 @@ const l = loader();
 const { getFleetTelematicsContent: get, validateFleetTelematics: validate } =
   l.load("src/content/pages/fleet-telematics/resolve.ts");
 
-test("Fleet country content remains identical to the captured baseline", () => {
+test("Fleet countries without approved overrides retain the captured baseline", () => {
   const legacy = require("./fixtures/fleet-telematics-legacy.json");
-  for (const market of ["qa", "sa", "kw", "om"]) {
+  for (const market of ["qa", "kw", "om"]) {
     const { finalCta, ...content } = JSON.parse(JSON.stringify(get(market)));
     assert.deepEqual(content, legacy);
     assert.equal(finalCta.trustItems.length, 3);
   }
+});
+test("Saudi fleet copy preserves the requested feature, process and FAQ sections", () => {
+  const copy = get("sa");
+  assert.equal(copy.seo.title, "Fleet Telematics & GPS Tracking in Saudi Arabia | LOCATOR");
+  assert.equal(copy.benefits.order.length, 10);
+  assert.equal(copy.showcase.order.length, 6);
+  assert.deepEqual([...copy.industries.order], ["fmcg"]);
+  assert.equal(copy.process.order.length, 4);
+  assert.equal(copy.whyChoose.order.length, 4);
+  assert.equal(copy.faq.order.length, 6);
+  assert.equal(copy.finalCta.contactCta.href, "/contact");
 });
 test("Global Fleet implements approved sections without unverified statistics", () => {
   const c = get("global");
