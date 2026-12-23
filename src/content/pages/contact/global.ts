@@ -5,7 +5,7 @@ type Office = {
   region: string
   flag: string
   image: string
-  imageAlt?: string
+  imageAlt: string
   address: string
   phone: string
   phoneHref: string
@@ -19,6 +19,7 @@ export const saOffice: Office = {
   region: 'Kingdom of Saudi Arabia',
   flag: '/flags/saudi-arabia.svg',
   image: '/contact/riyadh-office.webp',
+  imageAlt: 'Riyadh skyline at dusk with the Kingdom Centre tower',
   address: 'Riyadh, Saudi Arabia',
   phone: '+966 50 238 8438',
   phoneHref: 'tel:+966502388438',
