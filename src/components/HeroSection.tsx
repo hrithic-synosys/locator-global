@@ -87,6 +87,18 @@ const heroHeadlines = [
 
 export default function HeroSection({ market, headlines }: { market: CountryCode; headlines?: typeof saHome.hero }) {
   const isSaudi = market === 'sa'
+  // Each market's skyline. Global shows the regional landmarks; the other
+  // country markets keep the Dubai skyline until they get their own.
+  const skyline = isSaudi
+    ? { src: '/home/hero/Riyadh-Skyline.png', alt: 'Riyadh skyline', width: 2400, height: 1008 }
+    : market === 'global'
+      ? {
+          src: '/home/hero/global-skyline.png',
+          alt: 'Skyline of regional landmarks, including India Gate, Kuwait Towers, Kingdom Centre, Burj Khalifa and the Bahrain World Trade Center',
+          width: 2400,
+          height: 990,
+        }
+      : { src: '/home/hero/building.png', alt: 'Dubai Skyline', width: 3055, height: 1443 }
   const slides = headlines?.map(({ before, emphasis, after, sub }) => ({
     heading: <>{before}<span style={{ fontWeight: 600 }}>{emphasis}</span>{after}</>,
     sub,
@@ -456,10 +468,10 @@ export default function HeroSection({ market, headlines }: { market: CountryCode
         }}
       >
         <Image
-          src={isSaudi ? '/home/hero/Riyadh-Skyline.png' : '/home/hero/building.png'}
-          alt={isSaudi ? 'Riyadh skyline' : 'Dubai Skyline'}
-          width={isSaudi ? 2400 : 3055}
-          height={isSaudi ? 1008 : 1443}
+          src={skyline.src}
+          alt={skyline.alt}
+          width={skyline.width}
+          height={skyline.height}
           sizes={`(max-width: 640px) ${isSaudi ? 'min(142vw, 74svh)' : '190vw'}, (max-width: 1024px) 72vw, min(98vw, max(590px, min(52vw, calc(119vh - 512px), 1100px)))`}
           fetchPriority="high"
           style={{

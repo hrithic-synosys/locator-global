@@ -107,6 +107,7 @@ export const GITEX_2026_INSIGHTS_HREF = `${EVENTS_BASE}/locator-gitex-global-202
 /** Photo galleries. There is no gallery index page yet, only one page per gallery. */
 export const GALLERY_BASE = '/about/newsroom/gallery'
 export const GITEX_2026_GALLERY_HREF = `${GALLERY_BASE}/gitex-global-2026`
+export const DUBAI_RUN_2026_GALLERY_HREF = `${GALLERY_BASE}/dubai-run-2026`
 
 export const NEWS_ITEMS: NewsItem[] = [
   // Newest event article, so it leads the Events tab and the events page.
@@ -117,7 +118,7 @@ export const NEWS_ITEMS: NewsItem[] = [
     title: 'LOCATOR at GITEX GLOBAL 2026: Connecting Industry Needs with Intelligent Solutions',
     excerpt:
       'Explore LOCATOR’s transformation towards AI-powered IoT, intelligent telematics and industry-specific solutions at GITEX GLOBAL 2026 in Dubai.',
-    image: '/newsroom/events/locator-gitex-global-2026-industry-insights/locator-gitex-global-2026-exhibition-stand-v2.webp',
+    image: '/newsroom/events/locator-gitex-global-2026-industry-insights/locator-gitex-global-2026-exhibition-stand-v3.webp',
     alt: 'LOCATOR exhibition stand at GITEX GLOBAL 2026',
     date: 'Dec 16, 2026',
     href: GITEX_2026_INSIGHTS_HREF,
@@ -1127,16 +1128,29 @@ export const GALLERY_ITEMS: NewsItem[] = [
     id: 'gitex-2026-gallery',
     category: 'gallery',
     tag: 'Gallery',
-    title: 'GITEX GLOBAL 2026 Photo Gallery',
+    title: 'GITEX GLOBAL 2026',
     excerpt:
       'Moments from LOCATOR’s stand H15-5 at GITEX GLOBAL 2026 in Dubai: live demos, conversations with fleet leaders and our team on the show floor.',
     // Same artwork and framing as the GITEX event card.
-    image: '/newsroom/locator-gitex-global-2026.webp',
+    image: '/newsroom/gallery/gitex-global-2026/locator-gitex-global-2026-gallery-cover.webp',
     alt: 'LOCATOR at GITEX GLOBAL 2026',
     fit: 'contain',
     imageAspect: '1536 / 1024',
     date: 'Dec 14, 2026',
     href: GITEX_2026_GALLERY_HREF,
+    cta: 'View Gallery →',
+  },
+  {
+    id: 'dubai-run-2026-gallery',
+    category: 'gallery',
+    tag: 'Gallery',
+    title: 'Dubai Run 2026',
+    excerpt:
+      'Team LOCATOR joined thousands of runners on Sheikh Zayed Road for Dubai Run 2026, sharing a morning filled with energy, fitness and team spirit.',
+    image: '/newsroom/gallery/locator-dubai-run-2026/locator-dubai-run-2026-team-group-photo-green-smoke.webp',
+    alt: 'Team LOCATOR at Dubai Run 2026 on Sheikh Zayed Road, with green and blue colour smoke behind them',
+    date: 'Nov 22, 2026',
+    href: DUBAI_RUN_2026_GALLERY_HREF,
     cta: 'View Gallery →',
   },
 ]
