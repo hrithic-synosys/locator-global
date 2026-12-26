@@ -25,13 +25,20 @@ const pageMetadata: Metadata = {
 };
 
 // The locator.ae newsroom (static content, no CMS) under the Global hero and metadata.
-export default function AboutNewsroomPage() {
+// Reading ?tab= opens the requested newsroom tab on the server, so the page is
+// rendered per request instead of once at build time.
+export default async function AboutNewsroomPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string | string[] }>;
+}) {
+  const { tab } = await searchParams;
   return (
     <main style={{ background: "#ffffff", minHeight: "100vh", overflowX: "clip" }}>
       <ScrollReveal />
       <NewsroomHero />
       <NewsroomTicker />
-      <NewsroomBoard />
+      <NewsroomBoard initialTab={typeof tab === "string" ? tab : undefined} />
       <NewsroomHighlights />
       <NewsroomVideosAndBlogs />
       <NewsroomSubscribe title="Stay Connected with LOCATOR" />
